@@ -1,0 +1,11 @@
+function varkonImage(){return pics.varkonStudio}
+function varkonCard(a,yes){
+let name=esc(a.n),id=a.id,owned=st.owned.includes(id),stage=esc(labelSag(a)||'Creación propia')
+return '<article class="card mine varkon '+(yes?'chosen':'')+'"'+tinte(a)+'>'+
+'<button class="vHero" aria-label="Ampliar '+name+'" onclick="zoom(this.firstElementChild)"><img data-figure="'+id+'" alt="'+name+'" src="'+pic(a)+'" loading="lazy"><span aria-hidden="true">⤢</span></button>'+
+'<div class="vInfo"><button class="vDetails" onclick="edit(\''+id+'\')"><small>'+stage+' · Fusión</small><strong>'+name.replace(' · ','<br><span>')+(name.includes(' · ')?'</span>':'')+'</strong>'+marcas(a)+
+'<em>'+height(a)+'</em><small class="vMass">'+weight(a)+'</small>'+badge(a)+
+miniFuerza(a)+'<span class="vForce">'+glifo('fuerza')+'Fuerza ×'+dos(force(a))+'</span>'+caras(a,4)+'<span class="vEdit">Ver y editar ficha ›</span></button>'+
+'<button class="own '+(owned?'has':'')+'" onclick="own(\''+id+'\')">'+(owned?'✓ Lo tengo':'○ Lo tengo')+'</button></div>'+
+'<button class="add '+(yes?'hot':'')+'" aria-label="'+(yes?'Quitar ':'Comparar ')+name+'" onclick="toggle(\''+id+'\')">'+(yes?'−':'+')+'</button></article>'
+}

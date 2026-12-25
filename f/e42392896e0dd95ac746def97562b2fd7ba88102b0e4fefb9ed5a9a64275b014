@@ -1,0 +1,96 @@
+// Año de cada ficha y bando (bueno, malo o neutral).
+// Los sets ya traen su año (a.y). Aquí van los que faltaban: primera aparición publicada, estreno o fin de obra.
+// Fuentes: biosector01.com, wikizilla.org, wikipedia.org y skyscrapercenter.com. No se toca a.y porque de él dependen la saga y la fuerza.
+const salida={
+// Criaturas BIONICLE. Rahi Beasts es de 2005; The Darkness Below, de 2004; Mata Nui Online Game, de 2001; The Mutran Chronicles y Mata Nui Rising, de 2008.
+Kanohi_Dragon:2005,Phase_Dragon:2005,Artakha_Bull:2005,Tahtorak:2004,Miserix:2008,'Kuma-Nui':2001,'Nui-Kopen':2001,gsr:2008,
+// Kaijū: estreno de la película o serie de esa versión.
+k0:2017,k1:2021,k2:2021,k3:2019,k4:2016,k5:1989,k6:1995,k7:1972,k8:1971,k9:2021,k10:2019,k11:2019,k12:1994,k13:2017,arc:2010,zog:1999,bel:2009,
+// Mundo: año en que se terminó o se inauguró.
+paris:1889,giza:'c. 2600 a. C.',liberty:1886,pisa:1372,sphinx:'c. 2500 a. C.',burj:2010,merdeka:2023,shanghai:2015,clock:2012,tokyo:2012}
+// En los robots propios se usa el año que lleve el nombre de su saga, por ejemplo TITAN 2024.
+const anioDe=a=>a.y||salida[a.id]||(a.mine?(labelSag(a)||'').match(/\b(?:19|20)\d\d\b/)?.[0]:'')||''
+const bandoTexto={b:'Bueno',m:'Malo',n:'Neutral',x:'Buenos y malos'}
+// Por número de set. Un guion marca un tramo.
+const bandoSets={
+b:'1388-1393 8531-8536 8540-8546 8556 8557 8566-8572 8581-8586 8594-8596 8601-8609 8611 8612 8621 8811 4868-4870 4877-4879 8736-8741 8755 8762 8763 8625 7216 8721-8733 8910-8915 8923 8929-8932 8939 8685-8690 8697 8699 8941 8943-8946 8954 8973-8975 8980-8982 8985-8989 8998 20012 7116 7117 7135 70778-70789 71300-71309 71311 71312 601602 6126 6934 6944 7716 7719 '+
+'2063 2065 2067 2068 2141-2145 2182 2183 2191 2282 6202 6217 6221 6223 6227 6230 6282 6293 7158 7160 7164 7165 7167-7169 44000 44002 44004 44006 44008 44010 44012 44014 44015 44017-44019 44022 44023 44025 44027 44028 75108-75110 75113 75115 75116 75119 75120 75524 75525 75528 75530 75535',
+m:'8537-8539 8548 8549 8550-8555 8558 8560-8565 8573-8578 8587-8593 8610 8614-8619 8622 8623 8742-8747 8756 8761 8734 8764 8900-8905 8916-8922 8924 8935 8940 8691-8696 8698 8947-8949 8952 8953 8972 8976 8978 8984 8990 8991 8994 7136-7138 70790-70794 71310 71313-71316 6127 6935 6945 7717 7718 7217 6936 '+
+'2192-2194 2231-2233 2235 2236 2283 6201 6203 6216 6218 6222 6228 6229 6231 6283 7145 7147 7148 7156 7157 7162 40117 44001 44003 44005 44007 44009 44011 44013 75107 75111 75112 75114 75117 75118 75121 75523 75526 75529 75531-75534 75536 75537',
+n:'1441 8942 8977 8979 8983 8992 8993 8995 8996 20005 601601',
+x:'6937 7179 70795 44016 44020 44021 44024 44026 44029'}
+const bandoOtros={
+gsr:'n',Kanohi_Dragon:'n',Phase_Dragon:'n',Tahtorak:'n',Miserix:'n',Artakha_Bull:'n','Kuma-Nui':'n','Nui-Kopen':'n',
+k0:'m',k1:'b',k2:'n',k3:'m',k4:'m',k5:'n',k6:'m',k7:'m',k8:'m',k9:'m',k10:'b',k11:'n',k12:'m',k13:'b',arc:'m',zog:'m',bel:'m',
+'8572+8575':'b','8593+8594+8595':'m','8593+8596':'n','8733+8734':'b','8733+8734+8764':'m','8755+8756':'m','8755+8761':'m','8755+8756+8761':'m',
+'8621+8622+8623':'m','8686+8691+8944+8947':'m','8688+8689+8690':'b','8900+8902+8905':'m','8916+8917+8921':'m','7116+7117+7135+7136+7137+7138':'n',
+'8743+8747':'m','8742+8743+8744+8745+8746+8747':'m','70794+70795':'m','70790+70795+71303+71308+71309+71310+71316':'m'}
+// Modelos combinados que son animales salvajes, aunque salgan de piezas de Toa o de villanos.
+for(let id of ('8531+8532 8531+8533 8531+8542 8566+8577+8568+8573 8550+8551 8551+8555 8552+8554 8553+8554 8562+8564 8563+8564 8621+8622 8601+8604+8605 8601+8602+8603+8604+8605+8606 8602+8603+8606 8607+8610+8611 8608+8609+8612 '+
+'8742+8744 8745+8746 8742+8744+8746 8743+8745+8747 8736+8738 8737+8741 8739+8740 8736+8738+8740 8737+8739+8741 4868+4869+4870 4877+4878+4879 8721+8723+8725 8722+8724+8726 8901+8903+8904 8913+8915+8918+8919 8918+8919+8920 8687+8692+8697 8694+8695+8696 8979+8990').split(' '))bandoOtros[id]='n'
+for(let [k,t] of Object.entries(bandoSets))for(let r of t.split(' ')){let [i,j=i]=r.split('-').map(Number);for(;i<=j;i++)bandoOtros[i]??=k}
+// Por qué, solo cuando el bando no se entiende a simple vista.
+const bandoMotivo=[
+['8537 8538 8539 8548 8549','Son Rahi, animales. En 2001 atacan porque Makuta los controla con máscaras infectadas.'],
+['8550-8555 8558 8560-8565 8573-8578','Los enjambres cumplen la misión de limpiar la isla y arrasan con todo. No lo hacen por maldad.'],
+['8596','Antes era el Matoran Takua.'],
+['8593+8596','Es la fusión de Takanuva, de la luz, con Makuta, de la sombra. Despierta a Mata Nui y devuelve la vida a Jaller.'],
+['8610','Es Matoran, pero traiciona a los Toa Metru.'],
+['8614-8619','Mantienen el orden en Metru Nui y persiguen a los Toa cuando Makuta gobierna haciéndose pasar por Dume.'],
+['8622','Fue Toa antes de traicionar a los suyos y unirse a los Cazadores Oscuros.'],
+['8625','Guarda la máscara de la Vida y se enfrenta a cualquiera que intente llevársela.'],
+['8734','Era de la Orden de Mata Nui, se alía con los Piraka y más tarde vuelve al lado de los héroes.'],
+['8733+8734','Trabaja para la Orden de Mata Nui.'],
+['8931 8932','Es un hydruka, el animal con el que los Matoran de Mahri Nui recogen aire.'],
+['8942','Es un vehículo. Lo pilota Makuta Antroz y después Toa Kopaka.'],
+['8947-8949','Es un Matoran convertido en Matoran de la sombra.'],
+['8952','Mutran es un Makuta. Vican es un Matoran de la sombra que después se recupera.'],
+['8972','Es un Agori que ayuda a los Skrall.'],
+['8976','Parece un aliado, pero traiciona a las aldeas.'],
+['8977 8983','La tribu de la arena vive casi en estado salvaje y solo quiere que la dejen en paz.'],
+['8979','Lo expulsaron de la tribu del fuego y vive con los Vorox.'],
+['8982','Pelea por dinero y por ambición, pero como Glatorian de la tribu del hielo.'],
+['8994','Es un carro de combate. Lo conduce Sahmad, un esclavista.'],
+['8992 8993 8995 8996','Es un vehículo. Depende de quién lo pilote.'],
+['20005 1441 601601','Es un animal.'],
+['70795','El set trae a Skull Grinder, el malo, y a Ekimu, el bueno.'],
+['7179','El set trae a Bulk, el héroe, y a Vapor, el villano.'],
+['6937','El set trae un bueno y un malo.'],
+['44016 44020 44021 44024 44026 44029','El set trae a los héroes y a la bestia a la que se enfrentan.'],
+['75108','Lucha con los Jedi hasta que recibe la Orden 66.'],
+['75111 75534','Fue Jedi antes de pasarse al lado oscuro, y al final salva a Luke.'],
+['75120','Es un droide imperial reprogramado por los rebeldes.'],
+['75116','Fue soldado de la Primera Orden y desertó.'],
+['gsr','Es el cuerpo de Mata Nui, pero Makuta llega a controlarlo.'],
+['Miserix','Dirigió la Hermandad de Makuta y es enemigo de Teridax. Va por su cuenta.'],
+['Kanohi_Dragon Phase_Dragon Tahtorak Artakha_Bull Kuma-Nui Nui-Kopen','Es un Rahi, un animal. Puede ser peligroso, pero no sirve a ningún bando.'],
+['k2','No está del lado de nadie: defiende el equilibrio y a veces ayuda a los humanos.'],
+['k5','Nace de células de Godzilla, de una rosa y de una persona. No busca hacer daño.'],
+['k11','Sigue a quien mande: primero a Ghidorah y después a Godzilla.'],
+['k4','Destruye Tokio, aunque actúa como una fuerza de la naturaleza.']]
+const motivos={}
+for(let [ids,t] of bandoMotivo)for(let r of ids.split(' ')){let m=r.match(/^(\d+)-(\d+)$/);if(m)for(let i=+m[1];i<=+m[2];i++)motivos[i]=t;else motivos[r]=t}
+// Los robots propios los clasifica el usuario en su ficha. Va en una clave aparte para no cambiar el formato de sus copias.
+let bandosMios={};try{bandosMios=JSON.parse(localStorage.getItem('kanohiBandos'))||{}}catch{}
+function ponBando(id,k){
+if(bandosMios[id]===k)delete bandosMios[id];else bandosMios[id]=k
+try{localStorage.setItem('kanohiBandos',JSON.stringify(bandosMios))}catch{}
+$('#miBando').outerHTML=eligeBando(get(id));draw();list()
+}
+const eligeBando=a=>!a.mine||!a.id?'':'<div id="miBando" role="group" aria-label="Bando de tu robot"><small>¿De qué bando es?</small>'+['b','n','m'].map(k=>'<button type="button" data-bando="'+k+'" aria-pressed="'+(bandosMios[a.id]===k)+'" onclick="ponBando(\''+a.id+'\',\''+k+'\')">'+bandoTexto[k]+'</button>').join('')+'</div>'
+function bandoDe(a){
+if(a.ref||!a.id)return ''
+if(a.mine)return ['b','m','n'].includes(bandosMios[a.id])?bandosMios[a.id]:''
+if(bandoOtros[a.id])return bandoOtros[a.id]
+if(/^(spider|trap|51991)/.test(a.id))return 'm'
+// Una fusión hereda el bando si todos sus integrantes comparten uno.
+let l=a.f?[...new Set(components(a).map(id=>bandoOtros[id]||''))]:[]
+return l.length===1?l[0]:''
+}
+const animalSuelto=a=>a.f&&bandoOtros[a.id]==='n'&&!motivos[a.id]&&a.id!=='7116+7117+7135+7136+7137+7138'
+const motivoDe=a=>motivos[a.id]||(animalSuelto(a)?'Es un animal salvaje. No sirve a ningún bando.':'')
+// El color acompaña al texto: nunca es la única pista.
+const anio=a=>{let y=anioDe(a),k=bandoDe(a);return y?'<span class="anio"'+(k?' data-bando="'+k+'"':'')+'>'+esc(y)+'</span>':''}
+const chipBando=a=>{let k=bandoDe(a);return k?'<span class="bando" data-bando="'+k+'">'+bandoTexto[k]+'</span>':''}
+const marcas=a=>{let s=anio(a)+chipBando(a);return s?'<span class="marcas">'+s+'</span>':''}
+const filtroBando={Buenos:'b',Malos:'m',Neutrales:'n'}

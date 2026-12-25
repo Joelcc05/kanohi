@@ -1,0 +1,69 @@
+// Vitrina a pantalla completa, escenario animado de las fichas y progreso de la colección.
+// Escenario de cada ficha. La elección es decorativa: sale del año, la línea o el rango.
+const escenaAnio={2001:'noche',2002:'volcan',2003:'templo',2004:'maquinas',2005:'ciudad',2006:'hielo',2007:'oceano',2008:'tormenta',2009:'desierto',2010:'espacio',2015:'selva',2016:'aurora'}
+function escenaDe(a){
+if(!a.id)return 'nucleo'
+if(!a.ref&&rating(a)>14)return 'portal'
+if(a.kaiju)return 'costa'
+if(a.ref)return 'noche'
+if(a.line==='Star Wars'||a.sw)return 'salto'
+if(a.line==='Hero Factory')return 'nucleo'
+return escenaAnio[a.y]||(a.mine?'lava':'nucleo')
+}
+// Anima una escena en un canvas mientras su ventana siga abierta y a la vista.
+function escenario(c,id){
+let caja=c.closest('dialog'),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return
+let d=Math.min(1.5,devicePixelRatio||1),e=llena({id,w,h,dpr:d,t:3},Math.round(fondos[id].num*Math.min(1,.45+w/1300)));c.width=w*d;c.height=h*d;pintaEscena(c,e)
+let mia=c.turno=(c.turno||0)+1,antes=0,paso=ahora=>{
+if(c.turno!==mia||!c.isConnected||!caja.open)return
+requestAnimationFrame(paso);if(quieto()||document.hidden||ahora-antes<33)return
+let dt=Math.min(.1,(ahora-antes)/1000);antes=ahora
+if(c.getBoundingClientRect().bottom>0)pintaEscena(c,e,dt)
+}
+requestAnimationFrame(paso)
+}
+// ---- vitrina
+const vit={ids:[],i:0,pase:0}
+const vitrina=()=>$('#vitrina')
+function abreVitrina(ids=lista.arr.map(a=>a.id),i=0){
+if(!ids.length){notice('Aquí todavía no hay fichas');return}
+vit.ids=ids;let v=vitrina();if(!v.open)v.showModal();muestra(Math.max(0,i),1)
+}
+function vitrinaMia(){dlg.close();let mias=all().filter(a=>a.mine||st.owned.includes(a.id)).sort((a,b)=>rating(b)-rating(a)||force(b)-force(a)).map(a=>a.id);abreVitrina(mias.length?mias:undefined)}
+function muestra(i,lado){
+let n=vit.ids.length;vit.i=(i+n)%n
+let a=get(vit.ids[vit.i]),v=vitrina(),c=v.querySelector('canvas'),k=a.ref?'7fb4e6':colors[rating(a)],esc0=escenaDe(a)
+v.style.setProperty('--rango','#'+k);v.style.setProperty('--lado',lado*70+'px')
+if(a.ref||rating(a)<15)v.removeAttribute('data-alto');else v.dataset.alto=rating(a)-14
+if(c.dataset.id!==esc0||c.width<2||c.turnoAncho!==v.clientWidth){c.dataset.id=esc0;c.turnoAncho=v.clientWidth;escenario(c,esc0)}
+v.querySelector('.vCuenta').textContent=(vit.i+1)+' / '+n
+v.querySelector('.vFigura').innerHTML='<img draggable="false" data-figure="'+a.id+'" alt="'+esc(a.n)+'" src="'+pic(a)+'">'
+v.querySelector('.vTexto').innerHTML='<small>'+esc([a.y&&years[a.y]&&!a.line?years[a.y]:a.line||a.place||labelSag(a)||(a.mine?'Creación propia':'')].join(''))+'</small><h2>'+esc(a.n)+'</h2><p>'+marcas(a)+'<b>'+height(a)+'</b>'+(weight(a)==='—'?'':'<span>'+weight(a)+'</span>')+'</p><div>'+badge(a)+miniFuerza(a)+'</div>'
+v.querySelector('.vFicha').onclick=()=>{let id=a.id;cierraVitrina();edit(id)}
+for(let j of [1,-1]){let p=pic(get(vit.ids[(vit.i+j+n)%n]));if(!p.startsWith('data:'))new Image().src=p}
+}
+function pasa(d){muestra(vit.i+d,d)}
+function pase(on=!vit.pase){
+clearInterval(vit.pase);vit.pase=on?setInterval(()=>{if(!document.hidden)pasa(1)},4500):0
+let b=vitrina().querySelector('.vPase');b.setAttribute('aria-pressed',!!on);b.innerHTML=on?'❚❚ Parar':'▶ Pase'
+}
+function cierraVitrina(){if(vitrina().open)vitrina().close()}
+function preparaVitrina(){
+let v=vitrina(),x0=null,y0=0,f=v.querySelector('.vFigura')
+v.addEventListener('close',()=>pase(false))
+v.addEventListener('keydown',e=>{if(e.key==='ArrowRight')pasa(1);if(e.key==='ArrowLeft')pasa(-1)})
+v.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;x0=e.clientX;y0=e.clientY})
+v.addEventListener('pointermove',e=>{if(x0!==null)f.style.translate=(e.clientX-x0)*.8+'px'})
+let fin=e=>{if(x0===null)return;let d=e.clientX-x0;x0=null;f.style.translate='';if(e.type==='pointerup'&&Math.abs(d)>45){if(vit.pase)pase(false);pasa(d<0?1:-1)}}
+v.addEventListener('pointerup',fin);v.addEventListener('pointercancel',fin)
+window.addEventListener('resize',()=>{if(v.open)muestra(vit.i,1)})
+}
+// ---- progreso de la colección, con las fichas que hay en este catálogo
+function pintaProgreso(){
+let el=$('#progreso');el.hidden=tab!==4||!st.owned.length;if(el.hidden)return
+let sets=Object.keys(data).map(get).filter(a=>years[a.y]&&!a.line&&!a.f&&!a.ref&&!a.kaiju),tengo=new Set(st.owned),hay=sets.filter(a=>tengo.has(a.id)).length,p=sets.length?hay/sets.length:0
+let mias=st.owned.map(get).filter(a=>a.n&&!a.ref),alto=mias.reduce((m,a)=>!m||meters(a)>meters(m)?a:m,null),fuerte=mias.reduce((m,a)=>!m||rating(a)>rating(m)||rating(a)===rating(m)&&force(a)>force(m)?a:m,null)
+let dato=(t,a)=>a?'<button onclick="edit(\''+a.id+'\')"><img data-figure="'+a.id+'" alt="" src="'+pic(a)+'"><span><small>'+t+'</small><b>'+esc(a.short||a.n)+'</b></span></button>':''
+el.innerHTML='<div class="pTop"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="33"/><circle class="arco" cx="40" cy="40" r="33" pathLength="100" stroke-dasharray="'+(p*100).toFixed(1)+' 100"/><text x="40" y="46">'+(p>0&&p<.01?'<1':Math.floor(p*100))+'%</text></svg><div><strong>'+hay+' de '+sets.length+'</strong><small>fichas BIONICLE de este catálogo, sin contar fusiones. Toca un año para verlas.</small></div></div>'+
+'<div class="pMejor">'+dato('Más alto',alto)+dato('Más poderoso',fuerte)+'</div><div class="pAnios">'+Object.keys(years).map(y=>{let s=sets.filter(a=>a.y==y),t=s.filter(a=>tengo.has(a.id)).length;return s.length?'<button class="'+(t===s.length?'lleno':'')+'" onclick="change(0);$(\'#year\').value=\''+y+'\';list()" aria-label="'+years[y]+', '+t+' de '+s.length+'"><i style="--p:'+t/s.length*100+'%"></i><b>'+y+'</b><small>'+t+'/'+s.length+'</small></button>':''}).join('')+'</div>'
+}

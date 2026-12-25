@@ -1,0 +1,57 @@
+// Navegación: dos vistas (comparar y fichas) y una barra inferior fija.
+const seccion=[
+['Catálogo','Todos los sets y personajes. Toca una ficha para ver su historia y su fuerza, o ＋ para llevarla a la gráfica.'],
+['Fusiones','Modelos formados por varios robots. Debajo de cada foto ves quién la forma.'],
+['Mundo','Personas, casas, monumentos y montañas para comparar tamaños con algo que conoces.'],
+['Mis robots','Tus creaciones, con su historia, sus núcleos H y sus fusiones.'],
+['Mi colección','Lo que has marcado con «Lo tengo».'],
+['Kaijū','Los gigantes del cine frente a tus titanes.']]
+function ir(v,historia=true){
+let antes=document.body.dataset.vista;document.body.dataset.vista=v
+if(historia&&antes!==v){if(history.state==null&&v!=='comparar')history.pushState({vista:v},'');else if(history.state!=null)history.replaceState({vista:v},'')}
+pintaDock();if(v==='fichas'&&lista.pendiente)pintaTarjetas()
+if(antes!==v){scrollTo(0,0);if(v==='comparar')medidas(true)}
+}
+function pintaDock(){
+let v=document.body.dataset.vista,cual=v==='comparar'?0:tab===1?2:tab===3?3:1
+document.body.dataset.sec=['comparar','fichas','fusion','robot'][cual]
+document.querySelectorAll('.dock button').forEach((b,i)=>{if(i===cual)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})
+$('#tituloFichas').textContent=seccion[tab][0];$('#textoFichas').textContent=seccion[tab][1]
+let n=[$('#category').value,$('#year').value].filter(Boolean).length
+$('#filtrar').innerHTML=glifo('filtro')+'Filtros'+(n?' · '+n:'')
+$('#filtrar').className=n?'has':''
+}
+function verFichas(i){if(tab===i&&document.body.dataset.vista==='fichas'){scrollTo({top:0,behavior:'smooth'});return}if(tab!==i)change(i);else ir('fichas')}
+function filtros(abre=$('#filtros').hidden){$('#filtros').hidden=!abre;$('#filtrar').setAttribute('aria-expanded',abre)}
+function menuMas(){
+let f=(i,t,d,o)=>'<button class="opcion" onclick="'+o+'">'+i+'<span><b>'+t+'</b><small>'+d+'</small></span></button>'
+pop('Más','<div class="opciones">'+
+f(glifo('vitrina'),'Vitrina','Tus robots y tu colección a pantalla completa','vitrinaMia()')+
+f(glifo('saga'),'Historia','La historia de BIONICLE, saga a saga','lore()')+
+f(glifo('fuerza'),'Escala de poder','Los 21 rangos y qué significa cada uno','ranks()')+
+f(glifo('lista'),'Mis sagas','Agrupa personajes en tus propias historias','sagas()')+
+f(glifo('fondo'),'Fondo de la gráfica','17 escenarios animados','elegirFondo()')+
+f(glifo('regla'),'Las tres escalas','Cómo se calculan figura, fantasía y lore','scaleGuide()')+
+f(glifo('copia'),'Copias','Exporta o importa tu colección','apkBackups()')+
+(syncState.enabled?f(glifo('nube'),'Mi cuenta',esc(syncState.message||'Sincronización'),'syncPanel()'):'')+(avisoPosible()?f(glifo('copia'),'Buscar actualizaciones','Comprueba si hay una versión nueva de Kanohi','buscaVersion(true)'):'')+'</div><p style="text-align:center;opacity:.65;margin:14px 0 4px">Actualización '+versionWeb+'</p>')
+}
+const versionWeb=5 // lo cambia publicar.ps1
+history.replaceState(null,'') // al recargar se empieza siempre en Comparar
+window.addEventListener('popstate',e=>{
+let s=e.state;if(s?.zoom)return
+if(!s?.full)pantallaCompleta(false,false)
+ir(s?.vista||'comparar',false)
+})
+// La pantalla de carga se va cuando las fotos que se ven en la gráfica están listas. Como mucho espera 4 segundos.
+function quitaCarga(){
+let el=$('#carga'),ini=performance.now();if(!el)return
+let mira=()=>{
+let f=[...document.querySelectorAll('.stage img')].filter(i=>{let r=i.getBoundingClientRect();return r.right>0&&r.left<innerWidth&&r.top<innerHeight}),ok=f.filter(i=>i.dataset.ready||i.dataset.failed||i.src.startsWith('data:image/svg')).length
+el.querySelector('p span').style.transform='scaleX('+(f.length?.15+.85*ok/f.length:1)+')'
+if(ok<f.length&&performance.now()-ini<4000){setTimeout(mira,60);return}
+el.classList.add('fuera');setTimeout(()=>el.remove(),400)
+}
+setTimeout(mira,60)
+}
+// Si falta un dato dentro de un apartado plegado, se abre para que se vea.
+document.addEventListener('invalid',e=>{for(let d=e.target.closest('details');d;d=d.parentElement.closest('details'))d.open=true},true)
