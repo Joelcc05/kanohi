@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090e15">
+<title>Kanohi · Escala BIONICLE</title>
+
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/finish.css">
+<link rel="stylesheet" href="css/family.css">
+<link rel="stylesheet" href="css/varkon.css">
+<link rel="stylesheet" href="css/cloud-sync.css">
+<link rel="stylesheet" href="css/mejoras.css">
+<link rel="stylesheet" href="css/pulido.css">
+</head>
+<body>
+<header><div class="logo"><svg width="40" height="45" viewBox="0 0 40 45" fill="#ff842c"><path d="M2 9L12 2H28L38 9V26L32 37 25 42H15L8 37 2 26Z"/><path fill="#101620" d="M5 11L13 14 16 22 7 19ZM35 11L27 14 24 22 33 19ZM16 4H24L22 15H18ZM7 23L13 25 12 33ZM33 23L27 25 28 33ZM17 24H23L26 36 20 40 14 36Z"/><path stroke="#ff842c" stroke-width="2" d="M16 29H24M16 33H24"/></svg><div>Kanohi<small>BIONICLE ATLAS</small></div></div><div class="bar"><button id="cloudStatus" hidden onclick="syncPanel()">Mi cuenta</button><button class="hot" onclick="edit()">＋ Crear robot</button></div></header>
+<main>
+<div id="aviso" role="status" hidden></div>
+<section id="vComparar">
+<div class="row top"><h1>Comparador</h1><div class="units"><button id="real" onclick="unit(1)">Fantasía · m</button><button id="toy" onclick="unit(0)">Figura · cm</button><button id="loreScale" onclick="unit(2)">Lore · m</button></div></div>
+<div class="row heading"><b id="current"></b><span id="sync"></span></div>
+<div class="groups"><button id="pick" class="hot" onclick="picker()">Elegir</button><button data-ico="guardar" onclick="saveGroup()"><span>Guardar</span></button><button data-ico="lista" onclick="library()"><span id="saved">Guardadas</span></button></div>
+<section class="box"><div class="scene"><canvas id="fondo" aria-hidden="true"></canvas><div class="axis"></div><div class="view"><div class="stage"></div></div>
+<div class="zoomBarra" role="group" aria-label="Zoom de la gráfica"><button aria-label="Reducir" onclick="acerca(.77)">−</button><button aria-label="Aumentar" onclick="acerca(1.3)">＋</button><button id="zEntero" data-ico="entero" onclick="verEntero()"><span>Ver entero</span></button><button id="zFull" data-ico="pantalla" onclick="pantallaCompleta()"><span>Ampliar</span></button></div></div>
+<div class="foot row"><button id="scaleNote" onclick="scaleGuide()"></button><div class="tools"><button id="human" onclick="toggle('human')">Humano</button><button id="separa" onclick="gap()">Espacio</button><button data-ico="fondo" onclick="elegirFondo()"><span>Fondo</span></button><button onclick="reset()">Reiniciar</button></div></div><div id="stats"></div></section>
+<section class="bloque"><h2>La fuerza de cada uno</h2><p class="sub">Multiplica saga, núcleos H y fusión. Toca una foto para abrir su ficha.</p><div id="fuerzas"></div></section>
+<section class="bloque"><h2>Comparaciones listas</h2><div class="strip"><button id="titanBtn" onclick="titanStory()">TITAN 2024</button><button onclick="largePreset()">Kaijū colosales</button><button onclick="preset(0)">Uniones 2016</button><button onclick="preset(1)">Gigantes del mundo</button><button onclick="preset(2)">Evolución de Tahu</button><button onclick="preset(3)">Kardas y los titanes</button><button onclick="preset(4)">Godzilla vs. Kong</button></div></section>
+</section>
+<section id="vFichas">
+<div class="row top"><h1 id="tituloFichas">Catálogo</h1></div><p class="sub" id="textoFichas"></p>
+<nav aria-label="Secciones"></nav>
+<div class="search"><input type="search" placeholder="Buscar por nombre o número…" aria-label="Buscar" id="query"><button id="filtrar" aria-expanded="false" aria-controls="filtros" onclick="filtros()">Filtros</button></div>
+<div id="filtros" hidden><div class="strip" id="rapidos"><button onclick="quick('Minis')">Minis</button><button onclick="quick('Dragones')">Dragones</button><button onclick="quick('Star Wars')">Star Wars</button><button onclick="quick('Hero Factory')">Hero Factory</button><button onclick="quick('BIONICLE')">BIONICLE</button></div><div class="selects"><select id="category" aria-label="Colección"></select><select id="year" aria-label="Saga"></select><select id="order" aria-label="Orden">
+<option>Menor altura</option>
+<option>Mayor altura</option>
+<option>Nombre A–Z</option>
+<option>Más peso</option>
+<option>Más poder</option></select></div></div>
+<button id="ref" hidden onclick="reference()">＋ Añadir referencia</button><p class="sub" id="count"></p><div class="grid"></div><button id="backTop" hidden onclick="scrollTo({top:0,behavior:'smooth'})">↑ Arriba</button>
+</section>
+<footer>
+<details><summary>Escalas, pesos y fuentes</summary><p>≈ indica una estimación orientativa por familia y tamaño del modelo, sin verificar. &gt; indica un mínimo publicado por LEGO. La gráfica usa el número indicado, con imágenes de catálogo (fotografías y renders), fotos propias y referencias fotográficas. Si falta imagen, se muestra un robot negro con interrogación. El encuadre y los accesorios pueden afectar al tamaño aparente. Los conjuntos con varias figuras comparten ficha. Las imágenes de sustitución son ilustrativas. El catálogo no es exhaustivo.</p><p>En Lore, la altura media de un Toa es 1,6 bio (2,19 m) según la <a href="https://files.maskofdestiny.com/story/books/guides/Bionicle%20Encyclopedia.pdf#page=11">Enciclopedia BIONICLE</a>. Las alturas sin confirmar se estiman por proporción a un Toa de 16 cm. Consulta «Escalas» para ver los detalles.</p><p>En fantasía cada cm representa 1 m. Tus figuras usan 10 m por cm. Las fusiones del catálogo tienen un aumento propio que se detalla en «Escalas». En figura, los monumentos y el humano son miniaturas a escala 1:100. El peso en gramos y la masa ficticia en toneladas se introducen por separado. En fantasía, si no has fijado un peso se usa una regla ficticia. Con escala 100:1 y la misma densidad, cada gramo equivale a una tonelada. Si la altura aumenta, la estimación de masa aumenta con el cubo del factor. Los pesos manuales se mantienen. Sin gramos se estima a partir de 75 t para 16 m, proporcional al cubo de la altura. ≈ señala estos pesos orientativos. En modo figura, — indica que aún no has registrado el peso real.</p><p>Varias imágenes de kaijū proceden de <a href="https://wikizilla.org/wiki/Godzilla_Battle_Line/Gallery">Godzilla Battle Line</a>. Foto de <a href="https://biosector01.com/w/images/bs01/6/6d/Set_Vezon_and_Kardas.png">Kardas y Vezon</a>. Fotos de uniones de 2016 de <a href="https://www.bzpower.info/rev.php">BZPower</a>. Alturas de <a href="https://www.skyscrapercenter.com/118-tallest">The Skyscraper Center</a>, <a href="https://www.guinnessworldrecords.com/world-records/68955-tallest-tower">Guinness</a> y <a href="https://www.tourismdepartment.gov.np/files/statistics/46.pdf">Turismo de Nepal</a>. Las figuras de Star Wars y Hero Factory proceden también de <a href="https://www.bricklink.com/">BrickLink</a>. Las alturas y masas de kaijū corresponden a sus versiones de ficción, según <a href="https://wikizilla.org/">Wikizilla</a>. Cuando la unidad de la fuente es «tons» sin especificar, se conserva su cifra y se indica como aproximada. Los edificios y árboles comunes son ejemplos. Proyecto de fans independiente. Nombres e imágenes de LEGO y sus respectivos autores. <a href="https://rebrickable.com/downloads/">Rebrickable</a> · <a href="https://biosector01.com/">BioSector01</a> · <a href="https://transforminatorarchives.blogspot.com/2016/06/lego-set-guide-bionicle.html">Guía de combinaciones</a> · <a href="data:text/plain;base64,Q29weXJpZ2h0IDIwMTcgVGhlIEJhcmxvdyBQcm9qZWN0IEF1dGhvcnMgKGh0dHBzOi8vZ2l0aHViLmNvbS9qcHQvYmFybG93KQoKVGhpcyBGb250IFNvZnR3YXJlIGlzIGxpY2Vuc2VkIHVuZGVyIHRoZSBTSUwgT3BlbiBGb250IExpY2Vuc2UsIFZlcnNpb24gMS4xLgpUaGlzIGxpY2Vuc2UgaXMgY29waWVkIGJlbG93LCBhbmQgaXMgYWxzbyBhdmFpbGFibGUgd2l0aCBhIEZBUSBhdDoKaHR0cDovL3NjcmlwdHMuc2lsLm9yZy9PRkwKCgotLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLQpTSUwgT1BFTiBGT05UIExJQ0VOU0UgVmVyc2lvbiAxLjEgLSAyNiBGZWJydWFyeSAyMDA3Ci0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tCgpQUkVBTUJMRQpUaGUgZ29hbHMgb2YgdGhlIE9wZW4gRm9udCBMaWNlbnNlIChPRkwpIGFyZSB0byBzdGltdWxhdGUgd29ybGR3aWRlCmRldmVsb3BtZW50IG9mIGNvbGxhYm9yYXRpdmUgZm9udCBwcm9qZWN0cywgdG8gc3VwcG9ydCB0aGUgZm9udCBjcmVhdGlvbgplZmZvcnRzIG9mIGFjYWRlbWljIGFuZCBsaW5ndWlzdGljIGNvbW11bml0aWVzLCBhbmQgdG8gcHJvdmlkZSBhIGZyZWUgYW5kCm9wZW4gZnJhbWV3b3JrIGluIHdoaWNoIGZvbnRzIG1heSBiZSBzaGFyZWQgYW5kIGltcHJvdmVkIGluIHBhcnRuZXJzaGlwCndpdGggb3RoZXJzLgoKVGhlIE9GTCBhbGxvd3MgdGhlIGxpY2Vuc2VkIGZvbnRzIHRvIGJlIHVzZWQsIHN0dWRpZWQsIG1vZGlmaWVkIGFuZApyZWRpc3RyaWJ1dGVkIGZyZWVseSBhcyBsb25nIGFzIHRoZXkgYXJlIG5vdCBzb2xkIGJ5IHRoZW1zZWx2ZXMuIFRoZQpmb250cywgaW5jbHVkaW5nIGFueSBkZXJpdmF0aXZlIHdvcmtzLCBjYW4gYmUgYnVuZGxlZCwgZW1iZWRkZWQsIApyZWRpc3RyaWJ1dGVkIGFuZC9vciBzb2xkIHdpdGggYW55IHNvZnR3YXJlIHByb3ZpZGVkIHRoYXQgYW55IHJlc2VydmVkCm5hbWVzIGFyZSBub3QgdXNlZCBieSBkZXJpdmF0aXZlIHdvcmtzLiBUaGUgZm9udHMgYW5kIGRlcml2YXRpdmVzLApob3dldmVyLCBjYW5ub3QgYmUgcmVsZWFzZWQgdW5kZXIgYW55IG90aGVyIHR5cGUgb2YgbGljZW5zZS4gVGhlCnJlcXVpcmVtZW50IGZvciBmb250cyB0byByZW1haW4gdW5kZXIgdGhpcyBsaWNlbnNlIGRvZXMgbm90IGFwcGx5CnRvIGFueSBkb2N1bWVudCBjcmVhdGVkIHVzaW5nIHRoZSBmb250cyBvciB0aGVpciBkZXJpdmF0aXZlcy4KCkRFRklOSVRJT05TCiJGb250IFNvZnR3YXJlIiByZWZlcnMgdG8gdGhlIHNldCBvZiBmaWxlcyByZWxlYXNlZCBieSB0aGUgQ29weXJpZ2h0CkhvbGRlcihzKSB1bmRlciB0aGlzIGxpY2Vuc2UgYW5kIGNsZWFybHkgbWFya2VkIGFzIHN1Y2guIFRoaXMgbWF5CmluY2x1ZGUgc291cmNlIGZpbGVzLCBidWlsZCBzY3JpcHRzIGFuZCBkb2N1bWVudGF0aW9uLgoKIlJlc2VydmVkIEZvbnQgTmFtZSIgcmVmZXJzIHRvIGFueSBuYW1lcyBzcGVjaWZpZWQgYXMgc3VjaCBhZnRlciB0aGUKY29weXJpZ2h0IHN0YXRlbWVudChzKS4KCiJPcmlnaW5hbCBWZXJzaW9uIiByZWZlcnMgdG8gdGhlIGNvbGxlY3Rpb24gb2YgRm9udCBTb2Z0d2FyZSBjb21wb25lbnRzIGFzCmRpc3RyaWJ1dGVkIGJ5IHRoZSBDb3B5cmlnaHQgSG9sZGVyKHMpLgoKIk1vZGlmaWVkIFZlcnNpb24iIHJlZmVycyB0byBhbnkgZGVyaXZhdGl2ZSBtYWRlIGJ5IGFkZGluZyB0bywgZGVsZXRpbmcsCm9yIHN1YnN0aXR1dGluZyAtLSBpbiBwYXJ0IG9yIGluIHdob2xlIC0tIGFueSBvZiB0aGUgY29tcG9uZW50cyBvZiB0aGUKT3JpZ2luYWwgVmVyc2lvbiwgYnkgY2hhbmdpbmcgZm9ybWF0cyBvciBieSBwb3J0aW5nIHRoZSBGb250IFNvZnR3YXJlIHRvIGEKbmV3IGVudmlyb25tZW50LgoKIkF1dGhvciIgcmVmZXJzIHRvIGFueSBkZXNpZ25lciwgZW5naW5lZXIsIHByb2dyYW1tZXIsIHRlY2huaWNhbAp3cml0ZXIgb3Igb3RoZXIgcGVyc29uIHdobyBjb250cmlidXRlZCB0byB0aGUgRm9udCBTb2Z0d2FyZS4KClBFUk1JU1NJT04gJiBDT05ESVRJT05TClBlcm1pc3Npb24gaXMgaGVyZWJ5IGdyYW50ZWQsIGZyZWUgb2YgY2hhcmdlLCB0byBhbnkgcGVyc29uIG9idGFpbmluZwphIGNvcHkgb2YgdGhlIEZvbnQgU29mdHdhcmUsIHRvIHVzZSwgc3R1ZHksIGNvcHksIG1lcmdlLCBlbWJlZCwgbW9kaWZ5LApyZWRpc3RyaWJ1dGUsIGFuZCBzZWxsIG1vZGlmaWVkIGFuZCB1bm1vZGlmaWVkIGNvcGllcyBvZiB0aGUgRm9udApTb2Z0d2FyZSwgc3ViamVjdCB0byB0aGUgZm9sbG93aW5nIGNvbmRpdGlvbnM6CgoxKSBOZWl0aGVyIHRoZSBGb250IFNvZnR3YXJlIG5vciBhbnkgb2YgaXRzIGluZGl2aWR1YWwgY29tcG9uZW50cywKaW4gT3JpZ2luYWwgb3IgTW9kaWZpZWQgVmVyc2lvbnMsIG1heSBiZSBzb2xkIGJ5IGl0c2VsZi4KCjIpIE9yaWdpbmFsIG9yIE1vZGlmaWVkIFZlcnNpb25zIG9mIHRoZSBGb250IFNvZnR3YXJlIG1heSBiZSBidW5kbGVkLApyZWRpc3RyaWJ1dGVkIGFuZC9vciBzb2xkIHdpdGggYW55IHNvZnR3YXJlLCBwcm92aWRlZCB0aGF0IGVhY2ggY29weQpjb250YWlucyB0aGUgYWJvdmUgY29weXJpZ2h0IG5vdGljZSBhbmQgdGhpcyBsaWNlbnNlLiBUaGVzZSBjYW4gYmUKaW5jbHVkZWQgZWl0aGVyIGFzIHN0YW5kLWFsb25lIHRleHQgZmlsZXMsIGh1bWFuLXJlYWRhYmxlIGhlYWRlcnMgb3IKaW4gdGhlIGFwcHJvcHJpYXRlIG1hY2hpbmUtcmVhZGFibGUgbWV0YWRhdGEgZmllbGRzIHdpdGhpbiB0ZXh0IG9yCmJpbmFyeSBmaWxlcyBhcyBsb25nIGFzIHRob3NlIGZpZWxkcyBjYW4gYmUgZWFzaWx5IHZpZXdlZCBieSB0aGUgdXNlci4KCjMpIE5vIE1vZGlmaWVkIFZlcnNpb24gb2YgdGhlIEZvbnQgU29mdHdhcmUgbWF5IHVzZSB0aGUgUmVzZXJ2ZWQgRm9udApOYW1lKHMpIHVubGVzcyBleHBsaWNpdCB3cml0dGVuIHBlcm1pc3Npb24gaXMgZ3JhbnRlZCBieSB0aGUgY29ycmVzcG9uZGluZwpDb3B5cmlnaHQgSG9sZGVyLiBUaGlzIHJlc3RyaWN0aW9uIG9ubHkgYXBwbGllcyB0byB0aGUgcHJpbWFyeSBmb250IG5hbWUgYXMKcHJlc2VudGVkIHRvIHRoZSB1c2Vycy4KCjQpIFRoZSBuYW1lKHMpIG9mIHRoZSBDb3B5cmlnaHQgSG9sZGVyKHMpIG9yIHRoZSBBdXRob3Iocykgb2YgdGhlIEZvbnQKU29mdHdhcmUgc2hhbGwgbm90IGJlIHVzZWQgdG8gcHJvbW90ZSwgZW5kb3JzZSBvciBhZHZlcnRpc2UgYW55Ck1vZGlmaWVkIFZlcnNpb24sIGV4Y2VwdCB0byBhY2tub3dsZWRnZSB0aGUgY29udHJpYnV0aW9uKHMpIG9mIHRoZQpDb3B5cmlnaHQgSG9sZGVyKHMpIGFuZCB0aGUgQXV0aG9yKHMpIG9yIHdpdGggdGhlaXIgZXhwbGljaXQgd3JpdHRlbgpwZXJtaXNzaW9uLgoKNSkgVGhlIEZvbnQgU29mdHdhcmUsIG1vZGlmaWVkIG9yIHVubW9kaWZpZWQsIGluIHBhcnQgb3IgaW4gd2hvbGUsCm11c3QgYmUgZGlzdHJpYnV0ZWQgZW50aXJlbHkgdW5kZXIgdGhpcyBsaWNlbnNlLCBhbmQgbXVzdCBub3QgYmUKZGlzdHJpYnV0ZWQgdW5kZXIgYW55IG90aGVyIGxpY2Vuc2UuIFRoZSByZXF1aXJlbWVudCBmb3IgZm9udHMgdG8KcmVtYWluIHVuZGVyIHRoaXMgbGljZW5zZSBkb2VzIG5vdCBhcHBseSB0byBhbnkgZG9jdW1lbnQgY3JlYXRlZAp1c2luZyB0aGUgRm9udCBTb2Z0d2FyZS4KClRFUk1JTkFUSU9OClRoaXMgbGljZW5zZSBiZWNvbWVzIG51bGwgYW5kIHZvaWQgaWYgYW55IG9mIHRoZSBhYm92ZSBjb25kaXRpb25zIGFyZQpub3QgbWV0LgoKRElTQ0xBSU1FUgpUSEUgRk9OVCBTT0ZUV0FSRSBJUyBQUk9WSURFRCAiQVMgSVMiLCBXSVRIT1VUIFdBUlJBTlRZIE9GIEFOWSBLSU5ELApFWFBSRVNTIE9SIElNUExJRUQsIElOQ0xVRElORyBCVVQgTk9UIExJTUlURUQgVE8gQU5ZIFdBUlJBTlRJRVMgT0YKTUVSQ0hBTlRBQklMSVRZLCBGSVRORVNTIEZPUiBBIFBBUlRJQ1VMQVIgUFVSUE9TRSBBTkQgTk9OSU5GUklOR0VNRU5UCk9GIENPUFlSSUdIVCwgUEFURU5ULCBUUkFERU1BUkssIE9SIE9USEVSIFJJR0hULiBJTiBOTyBFVkVOVCBTSEFMTCBUSEUKQ09QWVJJR0hUIEhPTERFUiBCRSBMSUFCTEUgRk9SIEFOWSBDTEFJTSwgREFNQUdFUyBPUiBPVEhFUiBMSUFCSUxJVFksCklOQ0xVRElORyBBTlkgR0VORVJBTCwgU1BFQ0lBTCwgSU5ESVJFQ1QsIElOQ0lERU5UQUwsIE9SIENPTlNFUVVFTlRJQUwKREFNQUdFUywgV0hFVEhFUiBJTiBBTiBBQ1RJT04gT0YgQ09OVFJBQ1QsIFRPUlQgT1IgT1RIRVJXSVNFLCBBUklTSU5HCkZST00sIE9VVCBPRiBUSEUgVVNFIE9SIElOQUJJTElUWSBUTyBVU0UgVEhFIEZPTlQgU09GVFdBUkUgT1IgRlJPTQpPVEhFUiBERUFMSU5HUyBJTiBUSEUgRk9OVCBTT0ZUV0FSRS4K" download="Barlow-OFL.txt">Barlow Condensed</a>.</p></details><p>Guardado local en este teléfono. Exporta una copia para cambiar de dispositivo.</p><button onclick="backup()">Exportar copia</button> <button onclick="$('#restore').click()">Importar copia</button><input hidden type="file" id="restore" accept=".json,application/json">
+</footer>
+</main>
+<div class="dock" role="navigation" aria-label="Principal"><button data-ico="comparar" onclick="ir('comparar')"><span>Comparar</span></button><button data-ico="fichas" onclick="verFichas([1,3].includes(tab)?0:tab)"><span>Catálogo</span></button><button data-ico="fusion" onclick="verFichas(1)"><span>Fusiones</span></button><button data-ico="robot" onclick="verFichas(3)"><span>Mis robots</span></button><button data-ico="mas" onclick="menuMas()"><span>Más</span></button></div>
+<dialog></dialog>
+<dialog id="partInfo"></dialog>
+<dialog id="zoom"><img alt="Vista ampliada"><button onclick="unzoom()">✕ Cerrar</button></dialog><div id="notice" hidden></div>
+
+<script src="js/catalogo.js"></script>
+<script src="js/imagenes.js"></script>
+<script src="js/coleccion.js"></script>
+<script src="js/base.js"></script>
+<script src="js/compare.js"></script>
+<script src="js/features.js"></script>
+<script src="js/power.js"></script>
+<script src="js/relations.js"></script>
+<script src="js/clip.js"></script>
+<script src="js/matoro.js"></script>
+<script src="js/world.js"></script>
+<script src="js/towers.js"></script>
+<script src="js/houses.js"></script>
+<script src="js/monuments.js"></script>
+<script src="js/studio.js"></script>
+<script src="js/places.js"></script>
+<script src="js/early.js"></script>
+<script src="js/later.js"></script>
+<script src="js/unions.js"></script>
+<script src="js/dragons.js"></script>
+<script src="js/giants.js"></script>
+<script src="js/gray.js"></script>
+<script src="js/pale.js"></script>
+<script src="js/matte.js"></script>
+<script src="js/titan.js"></script>
+<script src="js/varkon.js"></script>
+<script src="js/cloud-photo.js"></script>
+<script src="js/cloud-check.js"></script>
+<script src="js/cloud-client.js"></script>
+<script src="js/display.js"></script>
+<script src="js/download.js"></script>
+<script src="js/mobile.js"></script>
+<script src="js/lore.js"></script>
+<script src="js/iconos.js"></script>
+<script src="js/fuerza.js"></script>
+<script src="js/misterio.js"></script>
+<script src="js/textos.js"></script>
+<script src="js/fondos.js"></script>
+<script src="js/grafica.js"></script>
+<script src="js/interfaz.js"></script>
+<script src="js/version.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

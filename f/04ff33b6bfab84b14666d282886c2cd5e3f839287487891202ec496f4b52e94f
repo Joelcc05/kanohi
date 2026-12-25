@@ -1,0 +1,43 @@
+// La fuerza en imágenes. Los valores salen de las mismas reglas que force(a) en titan.js.
+const dos=n=>Number(n).toLocaleString('es-ES',{maximumFractionDigits:2})
+function caras(a,max=4){
+let ids=components(a),resto=Math.max(ids.length,estimatedMembers(a))-Math.min(ids.length,max)
+if(!ids.length)return ''
+return '<span class="caras">'+ids.slice(0,max).map(get).map(b=>'<span class="cara" title="'+esc(b.n)+'"><img data-figure="'+b.id+'" loading="lazy" src="'+pic(b)+'" alt="'+esc(b.n)+'"></span>').join('')+(resto>0?'<span class="cara mas">+'+resto+'</span>':'')+'</span>'
+}
+// Desde Multiversal (15) la ficha brilla. data-brillo va de 1 a 6.
+const brillo=i=>i>14?' data-brillo="'+(i-14)+'"':''
+const tinte=a=>{if(a.ref)return '';let i=rating(a);return ' style="--rango:#'+colors[i]+'"'+brillo(i)}
+// Una H por cada núcleo y por cada pieza. A partir de 10 se resume con un número.
+function filaH(a,max=10){
+let grupo=(n,icono,uno,varios)=>!n?'':'<span class="hGrupo" title="'+n+' '+(n===1?uno:varios)+'">'+(n>max?icono():icono().repeat(n))+'<b>'+n+'</b><small>'+(n===1?uno:varios)+'</small></span>'
+let s=grupo(a.cores||0,nucleoH,'núcleo','núcleos')+grupo(a.hparts||0,piezaH,'pieza H','piezas H')
+return s?'<div class="hFila">'+s+'</div>':''
+}
+function factores(a){
+let paso=sagaStep(a),n=a.cores||0,p=a.hparts||0,k=fusionPower(a),g=growth(a)
+return [
+{c:'fSaga',i:glifo('saga'),x:1+paso*.15,t:'Saga',d:paso?sagaName(a):'Sin bono'},
+{c:'fH',i:n||!p?nucleoH():piezaH(),x:1+n/4+p/10,t:'H',d:n||p?'+'+dos(n*25+p*10)+' %':'Sin H'},
+{c:'fFusion',i:glifo('fusion'),x:k,t:'Fusión',d:k>1?dos(k)+' robots':'Va solo'},
+...(g>1?[{c:'fCrece',i:glifo('crece'),x:g,t:'Etapa',d:(titanIDs.indexOf(a.id)+1)+' de '+titanIDs.length}]:[])]
+}
+function filaFuerza(a){
+if(a.ref)return ''
+return '<div class="ecuacion">'+factores(a).map(f=>'<span class="factor '+f.c+(f.x===1?' nulo':'')+'">'+f.i+'<b>×'+dos(f.x)+'</b><em>'+f.t+'</em><small>'+esc(f.d)+'</small></span>').join('<i>×</i>')+'<i>=</i><span class="factor fTotal">'+glifo('fuerza')+'<b>×'+dos(force(a))+'</b><em>Fuerza</em><small>total</small></span></div>'
+}
+// Versión corta para tarjetas y para la gráfica. Solo sale lo que suma.
+function miniFuerza(a){
+if(a.ref)return ''
+let k=fusionPower(a),s=(a.cores?'<span>'+nucleoH()+a.cores+'</span>':'')+(a.hparts?'<span>'+piezaH()+a.hparts+'</span>':'')+(k>1?'<span class="mFusion">'+glifo('fusion')+'×'+dos(k)+'</span>':'')
+return s?'<span class="miniFuerza">'+s+'</span>':''
+}
+function bloqueFuerza(a){
+if(a.ref)return ''
+return '<div class="rangoFila">'+badge(a)+'</div>'+filaH(a)+filaFuerza(a)
+}
+function fuerzas(arr){
+let el=$('#fuerzas'),lista=arr.filter(a=>!a.ref).sort((a,b)=>rating(b)-rating(a)||force(b)-force(a))
+el.parentElement.hidden=!lista.length
+el.innerHTML=lista.map((a,i)=>'<article class="fuerte"'+tinte(a)+'><button class="fuerteFoto" aria-label="Abrir ficha de '+esc(a.n)+'" onclick="edit(\''+a.id+'\')"><img data-figure="'+a.id+'" loading="lazy" src="'+pic(a)+'" alt=""></button><div class="fuerteInfo"><div class="fuerteNombre"><span class="puesto">'+(i+1)+'</span><strong>'+esc(a.n)+'</strong>'+badge(a)+'</div>'+filaH(a)+(components(a).length?'<div class="fuerteCaras"><small>La forman</small>'+caras(a,6)+'</div>':'')+'</div>'+filaFuerza(a)+'</article>').join('')
+}

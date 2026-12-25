@@ -1,0 +1,31 @@
+// Silueta de guerrero para las fichas sin foto. Toma el color del rango. Ocupa toda la altura para que la escala siga siendo correcta.
+const siluetas={}
+function misterio(color){
+if(siluetas[color])return siluetas[color]
+let c='#'+color,mitad='<g id="m">'+
+'<path fill="url(#a)" d="M130 90L112 86V106H130Z"/>'+
+'<path fill="url(#a)" d="M30 104L10 58 48 92Z"/><path fill="url(#a)" d="M50 96L38 44 66 94Z"/>'+ // púas de la espalda
+'<path fill="url(#b)" d="M30 146L56 140 54 190 30 192Z"/><path fill="url(#a)" d="M22 200L58 200 63 244 48 274 26 272 12 240Z"/><circle fill="url(#b)" cx="42" cy="196" r="12"/>'+
+'<path fill="url(#b)" d="M24 272L50 276 53 294 44 316 39 296 33 320 28 297 17 308Z"/>'+
+'<path fill="url(#a)" d="M130 100L96 98 68 118 76 170 98 212 130 218Z"/>'+
+'<path fill="url(#b)" d="M130 214L99 208 92 230 106 252 130 262Z"/>'+
+'<path fill="url(#a)" d="M95 236L125 258 121 312 87 314 75 270Z"/><path fill="url(#a)" d="M84 330L104 350 124 334 122 384 78 384 73 352Z"/>'+
+'<path fill="url(#b)" d="M82 306L123 304 128 326 104 348 78 328Z"/><path fill="url(#b)" d="M76 378L123 378 126 400H52L60 386Z"/>'+
+'<path fill="url(#b)" d="M76 94L42 88 14 106 5 140 30 152 64 143 84 120Z"/>'+
+'<path fill="url(#b)" d="M130 0L116 8 99 24 93 52 101 74 116 90 130 95Z"/>'+
+'<g fill="none" stroke-width="1.600" opacity=".5"><path d="M76 104L44 98 22 112 16 134M82 126L106 114 128 116M86 172L104 200 128 206M28 212L50 212 53 240 43 262M90 262L112 272 110 300M88 348L103 360 116 350V374M130 12L112 26 106 40M106 76L116 66 130 70"/></g>'+
+'</g>',svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 400" width="260" height="400"><defs>'+
+'<linearGradient id="a" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#30445c"/><stop offset=".5" stop-color="#141f2e"/><stop offset="1" stop-color="#070c14"/></linearGradient>'+
+'<linearGradient id="b" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#4b6480"/><stop offset=".45" stop-color="#1d2c3f"/><stop offset="1" stop-color="#0a111b"/></linearGradient>'+
+'<radialGradient id="h"><stop stop-color="'+c+'" stop-opacity=".95"/><stop offset=".35" stop-color="'+c+'" stop-opacity=".4"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></radialGradient></defs>'+
+'<ellipse cx="130" cy="170" rx="128" ry="168" fill="url(#h)" opacity=".38"/>'+
+'<g stroke="'+c+'" stroke-width="2.200" stroke-linejoin="round">'+mitad+'<use href="#m" transform="matrix(-1 0 0 1 260 0)"/></g>'+
+// Ojos y visor
+'<circle cx="112" cy="50" r="17" fill="url(#h)"/><circle cx="148" cy="50" r="17" fill="url(#h)"/><path fill="#fff" stroke="'+c+'" stroke-width="2" d="M101 42L124 51 122 58 106 54ZM159 42L136 51 138 58 154 54Z"/>'+
+// Núcleo del pecho con la interrogación
+'<circle cx="130" cy="156" r="66" fill="url(#h)"/><path fill="#07101b" stroke="'+c+'" stroke-width="4" stroke-linejoin="round" d="M130 114L166 135V177L130 198 94 177V135Z"/><path fill="none" stroke="'+c+'" stroke-width="1.500" opacity=".6" d="M130 122L159 139V173L130 190 101 173V139Z"/>'+
+'<path fill="none" stroke="'+c+'" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" opacity=".45" d="M117 146C117 128 144 128 144 145 144 156 131 156 131 167M131 179V179.100"/><path fill="none" stroke="#fff" stroke-width="7.500" stroke-linecap="round" stroke-linejoin="round" d="M117 146C117 128 144 128 144 145 144 156 131 156 131 167M131 179V179.100"/></svg>'
+return siluetas[color]='data:image/svg+xml,'+encodeURIComponent(svg)
+}
+pics.robot=misterio(colors[1])
+const sinFoto=a=>{let i=a.id?rating(a):1;return misterio(colors[i]||colors[1])}
