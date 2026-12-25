@@ -1,0 +1,49 @@
+const levels=['Humano','Sobrehumano','Edificio','Manzana','Ciudad','Montaña','País','Continente','Luna','Planeta menor','Planetario','Estelar','Sistema solar','Galáctico','Universal','Multiversal','Megaversal','Omniversal','Macroversal','Sin límites','Infinito']
+const colors=['a1acbc','86b1ff','64bcff','50dbed','49e6b2','6fec82','a4e84c','d0e64c','f6e865','ffd454','ffb34e','ff9848','ff7c42','ff5342','ff526d','f963c7','cc75ff','9d88ff','91a3ff','c4e7ff','ffffff']
+function base(a){return a.power??a.level??(a.ref?0:a.mini?1:a.id==='8733+8734+8764'?6:a.f||a.dragon?5:a.sw?(/Vader|Grievous|Kylo|Kenobi|Skywalker|Maul|Rey/.test(a.n)?3:1):/Makuta|Mata Nui|Takanuva|Brutaka/.test(a.n)?6:/Toa|Tahu|Gali|Kopaka|Lewa|Onua|Pohatu|Umarak/.test(a.n)?4:a.h>=20?3:a.h>=12?2:1)}
+function badge(a){let i=rating(a);return a.ref&&a.id!=='human'?'':'<span class="rank"'+brillo(i)+' style="--rank:#'+colors[i]+'">'+rangoIcono(i)+'<span>'+nombreRango(a,i)+'</span></span>'}
+function ranks(){
+let regla=(i,t,d)=>'<div class="regla">'+i+'<span><b>'+t+'</b><small>'+d+'</small></span></div>'
+pop('Escala de poder','<p class="sub">Es una valoración de fans que puedes editar en cada ficha. Indica el tamaño de la amenaza. No garantiza quién gana.</p><div class="reglas">'+
+regla(glifo('saga'),'Saga','Cada saga nueva suma un 15 % de la fuerza inicial. Cada cuatro sagas subes un rango. Si hay varias cuenta la más avanzada.')+
+regla(nucleoH(),'Núcleo H','Cada núcleo suma un 25 %. Con cuatro subes un rango.')+
+regla(pecheraH(),'Pechera con H','Es un núcleo que se cuenta aparte. Cada una suma un 20 %. Con cinco subes un rango.')+
+regla(piezaH(),'Pieza con H','Cada pieza extra con H suma un 10 %. Con diez subes un rango.')+
+regla(glifo('fusion'),'Fusión','El rango parte de la media de los que la forman. Por unirse suben uno si son dos, dos si son cuatro y tres si son ocho. La fuerza es la media de todos por el número de integrantes.')+
+'</div><small>Son reglas de juego de Kanohi. Toca un rango para ver quién está en él.</small><div class="tiers">'+levels.map((n,i)=>'<button class="tier" style="--rank:#'+colors[i]+'" onclick="dlg.close();filterRank('+i+')">'+rangoIcono(i)+'<span><b>'+n+'</b><small>'+rangoTexto[i]+'</small></span><em>'+all().filter(a=>!a.ref&&rating(a)===i).length+'</em></button>').reverse().join('')+'</div>')}
+function filterRank(i){change(0);$('#category').value='r'+i;list()}
+function zoom(img){let z=$('#zoom');z.querySelector('img').src=img.src;z.showModal();window.history.pushState({zoom:true},'')}
+function unzoom(){if($('#zoom').open){$('#zoom').close();if(window.history.state?.zoom)window.history.back()}}
+function sagas(){
+pop('Mis sagas','<div class="choose"><button class="hot" onclick="sagaForm()">＋ Crear saga</button>'+st.sagas.map((s,i)=>'<div class="entry" style="border-left:4px solid '+s.color+'"><strong>'+esc(s.name)+'</strong><small>'+s.ids.length+' personajes · '+esc(s.note)+'</small><div class="row"><button onclick="showSaga('+i+')">Ver</button><button onclick="compareSaga('+i+')">Comparar</button><button onclick="sagaForm('+i+')">Editar</button></div></div>').join('')+'</div>')}
+function showSaga(i){dlg.close();change(0);$('#year').value='s'+i;list();persist()}
+function compareSaga(i){st.ids=st.sagas[i].ids.slice();st.active=null;dlg.close();save();ir('comparar')}
+function sagaForm(i){
+let s=st.sagas[i]||{ids:st.ids.filter(j=>!get(j).ref),color:'#a575ff',name:'',note:''}
+picker(false,s.ids,(ids)=>{let name=$('#sname').value.trim();if(!name){$('#sname').focus();return}st.sagas[i??st.sagas.length]={name,color:$('#scolor').value,note:$('#snote').value.trim(),ids};dlg.close();save();sagas()})
+dlg.querySelector('h2').textContent='Editar saga'
+$('#find').insertAdjacentHTML('beforebegin','<div class="row"><input id="sname" maxlength="50" style="flex:1" placeholder="Nombre de la saga" value="'+esc(s.name)+'"><input aria-label="Color de la saga" id="scolor" type="color" style="height:42px;width:54px;padding:4px" value="'+s.color+'"></div><input maxlength="180" id="snote" placeholder="Historia breve" value="'+esc(s.note)+'">')
+$('#apply').textContent='Guardar saga'
+if(i!=null){$('#apply').insertAdjacentHTML('afterend','<button id="delSaga">Eliminar saga</button>');$('#delSaga').onclick=()=>{if(confirm('¿Eliminar la saga y conservar sus personajes?')){st.sagas.splice(i,1);$('#year').value='';$('#category').value='';save();sagas()}}}}
+function categories(){
+let yr=$('#year'),selected=yr.value;yr.innerHTML='<option value="">Todas las sagas</option>'+(st.sagas.length?'<optgroup label="Mis sagas">'+st.sagas.map((s,i)=>'<option value="s'+i+'">'+esc(s.name)+'</option>').join('')+'</optgroup>':'')+'<optgroup label="BIONICLE">'+Object.entries(years).map(([y,n])=>'<option value="'+y+'">'+y+' · '+n+'</option>').join('')+'</optgroup>';yr.value=selected;if(yr.selectedIndex<0)yr.value='';
+let el=$('#category'),v=el.value
+el.innerHTML='<option value="">Todas las colecciones</option>'+['BIONICLE','Minis','Dragones','Voladores','Pacific Rim','Attack on Titan','Star Wars','Mis fotos','Hero Factory','Creator','Buenos','Malos','Muy malos','Neutrales'].map(n=>'<option>'+n+'</option>').join('')+st.sagas.map((s,i)=>'<option value="s'+i+'">'+esc(s.name)+'</option>').join('')+levels.map((l,i)=>'<option value="r'+i+'">ϟ '+l+'</option>').join('')
+el.value=v;if(el.selectedIndex<0)el.selectedIndex=0}
+function matches(a,c){return !c||c==='BIONICLE'&&!a.kaiju&&!a.sw&&!a.mine&&!a.ref&&!['Creator','Hero Factory'].includes(a.line)||c==='Minis'&&a.mini||c==='Dragones'&&a.dragon||c==='Voladores'&&vuela(a)||c==='Mis fotos'&&(a.photo||a.id===titanIDs[2])||a.line===c||filtroBando[c]&&delBando(a,c)||c[0]==='s'&&st.sagas[+c.slice(1)]?.ids.includes(a.id)||c[0]==='r'&&rating(a)===+c.slice(1)}
+function quick(c){change(0);$('#category').value=c;list();filtros(true)}
+let db
+function persist(){
+noteChange()
+st.filters=[tab,$('#query').value,$('#year').value,$('#category').value,$('#order').selectedIndex];st.time=Date.now()
+let el=$('#sync'),ok=false;el.textContent='Guardando…'
+try{localStorage.setItem(key,JSON.stringify(st));ok=true;el.textContent='✓ Guardado aquí'}catch{}
+if(db){try{let tx=db.transaction('state','readwrite');tx.objectStore('state').put(st,'main');tx.oncomplete=()=>el.textContent='✓ Guardado aquí';tx.onabort=()=>{if(!ok)el.textContent='Sin guardar · exporta una copia'};return}catch{}}
+if(!ok)el.textContent='Sin guardar · exporta una copia'}
+function start(){
+function go(){let fresh=!st.time&&!st.hasTitan,added=addTitan();let [t,q,y,c,o]=st.filters||[0,'','','',0];tab=t;categories();$('#query').value=q;$('#year').value=y;$('#category').value=c;$('#order').selectedIndex=o;for(let b of document.querySelectorAll('[data-ico]'))b.insertAdjacentHTML('afterbegin',glifo(b.dataset.ico));preparaGrafica();ir('comparar',false);draw();list();$('#sync').textContent=st.time?'✓ Guardado aquí':'Guardado local';if(added||seeded&&!st.time)persist();cloudBoot(fresh||seeded&&!st.cloudStamp);buscaVersion()}
+if(typeof indexedDB==='undefined'){go();return}
+let r;try{r=indexedDB.open('kanohiAtlas',1)}catch{go();return}r.onupgradeneeded=()=>r.result.createObjectStore('state');r.onerror=go;r.onsuccess=()=>{db=r.result;let t=db.transaction('state').objectStore('state').get('main');t.onsuccess=()=>{if(t.result?.time>(st.time||0))st=t.result;go()};t.onerror=go}
+window.addEventListener('popstate',()=>{if($('#zoom').open)$('#zoom').close()})
+$('#zoom').oncancel=e=>{e.preventDefault();unzoom()}
+}
