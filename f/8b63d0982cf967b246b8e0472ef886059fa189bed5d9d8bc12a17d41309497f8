@@ -1,0 +1,78 @@
+// Edad, años de vida, año y poder que pone el usuario. Mandan sobre los de la app.
+// Van en una clave aparte para no cambiar el formato de sus copias. Un campo vacío vuelve al dato de la app.
+let datosMios={};try{datosMios=JSON.parse(localStorage.getItem('kanohiDatos'))||{}}catch{}
+const mio=(a,k)=>a?.id?datosMios[a.id]?.[k]:undefined
+// Dentro de un mismo rango: -1 es «Ciudad −» y 1 es «Ciudad +». Ordena, pero no cambia de rango ni la fuerza.
+const matiz=a=>mio(a,'matiz')??matizAuto(a)
+// Automático: lo que falta o sobra para el rango por saga, H y fusión. Sin ningún bono, el tamaño frente a los de su mismo rango.
+const tallas={}
+function tallaMedia(a){
+let grupo=b=>(b.kaiju?'k':'b')+base(b)
+if(!tallas.lista){tallas.lista=1;for(let b of all())if(!b.ref&&!b.mine&&!b.sw&&components(b).length<2&&b.h)(tallas[grupo(b)]??=[]).push(b.h);for(let l of Object.values(tallas))l.sort?.((x,y)=>x-y)}
+let l=tallas[grupo(a)];return l?.length>3?l[l.length>>1]:0
+}
+function matizAuto(a){
+if(a.ref||mio(a,'rango')!==undefined)return 0
+let x=exacto(a);if(x>=levels.length-1)return 0
+let s=signoDe(x);if(s||x!==base(a))return s
+if(a.sw||fusionPower(a)>1||!a.h)return 0
+let t=tallaMedia(a);return !t?0:a.h>=t*1.2?1:a.h<=t*.8?-1:0
+}
+const poder=a=>rating(a)+matiz(a)/3
+const nombreRango=(a,i=rating(a))=>conSigno(i,matiz(a))
+const eligeMatiz=a=>'<div class="matiz" role="group" aria-label="Dentro de su rango"><span>Dentro de su rango</span>'+[['','Auto'],[-1,'− Menos'],[0,'Neutral'],[1,'+ Más']].map(([v,t])=>'<button type="button" value="'+v+'" aria-pressed="'+((mio(a,'matiz')??'')===v)+'" onclick="guardaMio(\''+a.id+'\',\'matiz\',this)">'+t+'</button>').join('')+'</div>'
+// «100000» o «100.000» pasan a «100.000 años». Cualquier otro texto se deja como está.
+function conAnios(s){
+let v=s.trim().replace(/\s+/g,' '),n=/^\d{1,3}(\.\d{3})+$/.test(v)?+v.replace(/\./g,''):/^\d+([.,]\d+)?$/.test(v)?+v.replace(',','.'):NaN
+return Number.isFinite(n)?n.toLocaleString('es-ES',{useGrouping:'always',maximumFractionDigits:2})+(n===1?' año':' años'):v
+}
+function camposMios(a){
+if(!a.id||a.ref)return ''
+let campo=(k,t,ph,extra='')=>'<label>'+t+'<input data-mio="'+k+'" maxlength="40" placeholder="'+esc(ph)+'" value="'+esc(mio(a,k)??'')+'" '+extra+' onchange="guardaMio(\''+a.id+'\',\''+k+'\',this)"></label>'
+let sin=datosMios[a.id];delete datosMios[a.id]
+let auto={edad:edadDe(a),y:anioDe(a),r:levels[rating(a)]};if(sin)datosMios[a.id]=sin
+return '<details class="grupo misDatos"><summary>Editar edad, años y poder</summary><div>'+
+campo('edad','Edad',auto.edad||'Desconocida')+campo('vida','Cuánto puede vivir','Por ejemplo, 300')+campo('anio',a.mine?'Año en que nació':'Año en que salió',String(auto.y||'Sin año'),'inputmode="numeric"')+
+'<label>Poder<select data-mio="rango" onchange="guardaMio(\''+a.id+'\',\'rango\',this)"><option value="">Automático · '+esc(auto.r)+'</option>'+levels.map((n,i)=>'<option value="'+i+'" '+(mio(a,'rango')===i?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>'+eligeMatiz(a)+
+'<small>Se guarda al momento. Deja el campo vacío, o el poder en Automático, para volver al dato de la app.</small></div></details>'
+}
+function guardaMio(id,k,el){
+let v=el.value.trim()
+if(k==='anio'&&v){if(!/^\d{1,4}$/.test(v)||+v<1){notice('Pon el año con números, por ejemplo 2024');el.value=datosMios[id]?.anio??'';return}v=+v}
+if((k==='rango'||k==='matiz')&&v!=='')v=+v
+if((k==='edad'||k==='vida')&&v)el.value=v=conAnios(v)
+let o={...datosMios[id]};if(v==='')delete o[k];else o[k]=v
+if(Object.keys(o).length)datosMios[id]=o;else delete datosMios[id]
+let guardado=true;try{localStorage.setItem('kanohiDatos',JSON.stringify(datosMios))}catch{guardado=false}
+medias.clear()
+let a=get(id),f=$('form.ficha')
+if(f){
+let chips=f.querySelector('.datosFila .marcas'),nuevo=marcas(a);if(chips)chips.outerHTML=nuevo;else f.querySelector('.datosFila').insertAdjacentHTML('beforeend',nuevo)
+let t=f.querySelector('.texto');if(t)t.outerHTML=textoLargo(a)
+let g=f.querySelector('.matiz');if(g)g.outerHTML=eligeMatiz(a)
+updateBoost(f,a)
+}
+draw();list();notice(!guardado?'No se pudo guardar: falta espacio':v===''?'Vuelve al dato de la app':'Guardado')
+}
+
+// La pechera con H es un núcleo, pero se cuenta aparte y suma algo menos: 20 % en vez de 25 %.
+const pecheras=a=>a.pechera??mio(a,'pechera')??0
+const bonusH=a=>((a.cores||0)*25+pecheras(a)*20+(a.hparts||0)*10)/100
+function guardaPechera(id,n){
+n=Math.min(9999,Math.max(0,Math.floor(n)||0));let o={...datosMios[id]};if(n)o.pechera=n;else delete o.pechera;medias.clear()
+if(Object.keys(o).length)datosMios[id]=o;else delete datosMios[id]
+try{localStorage.setItem('kanohiDatos',JSON.stringify(datosMios))}catch{notice('No se pudo guardar: falta espacio')}
+}
+
+// La copia lleva también lo que va en claves aparte. Las copias antiguas no lo traen: al importarlas se queda lo que haya.
+const copiaEntera=()=>({...st,extras:{datos:datosMios,bandos:bandosMios,alas:alasMias}})
+function extrasValidos(x,o){
+let dic=v=>!!v&&typeof v==='object'&&!Array.isArray(v),id=i=>Object.hasOwn(data,i)||Object.hasOwn(o.mods,i)||/^m\d+$/.test(i)
+let todos=(v,ok)=>dic(v)&&Object.entries(v).every(([i,d])=>id(i)&&ok(d)),ent=(v,a,b)=>v===undefined||Number.isInteger(v)&&v>=a&&v<=b,txt=v=>v===undefined||typeof v==='string'&&v.length<=60
+return dic(x)&&todos(x.datos,d=>dic(d)&&Object.keys(d).every(k=>['edad','vida','anio','rango','matiz','pechera'].includes(k))&&txt(d.edad)&&txt(d.vida)&&ent(d.anio,1,9999)&&ent(d.rango,0,levels.length-1)&&ent(d.matiz,-1,1)&&ent(d.pechera,0,9999))&&
+todos(x.bandos,b=>['b','m','n','v'].includes(b))&&todos(x.alas,n=>Number.isFinite(n)&&n>=.1&&n<=1e6)
+}
+function ponExtras(x){
+datosMios=x.datos;bandosMios=x.bandos;alasMias=x.alas;medias.clear()
+try{localStorage.setItem('kanohiDatos',JSON.stringify(datosMios));localStorage.setItem('kanohiBandos',JSON.stringify(bandosMios));localStorage.setItem('kanohiAlas',JSON.stringify(alasMias))}catch{notice('No se pudo guardar: falta espacio')}
+}

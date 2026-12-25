@@ -1,0 +1,50 @@
+// La fuerza en imágenes. Los valores salen de las mismas reglas que force(a) en titan.js.
+const dos=n=>Number(n).toLocaleString('es-ES',{maximumFractionDigits:2})
+function caras(a,max=4){
+let ids=components(a),resto=Math.max(ids.length,estimatedMembers(a))-Math.min(ids.length,max)
+if(!ids.length)return ''
+return '<span class="caras">'+ids.slice(0,max).map(get).map(b=>'<span class="cara" title="'+esc(b.n)+'"><img data-figure="'+b.id+'" loading="lazy" src="'+pic(b)+'" alt="'+esc(b.n)+'"></span>').join('')+(resto>0?'<span class="cara mas">+'+resto+'</span>':'')+'</span>'
+}
+// Desde Multiversal (15) la ficha brilla. data-brillo va de 1 a 6.
+const brillo=i=>i>14?' data-brillo="'+(i-14)+'"':''
+const tinte=a=>{if(a.ref)return '';let i=rating(a);return ' style="--rango:#'+colors[i]+'"'+brillo(i)}
+// Una H por cada núcleo y por cada pieza. A partir de 10 se resume con un número.
+function filaH(a,max=10){
+let grupo=(n,icono,uno,varios)=>!n?'':'<span class="hGrupo" title="'+n+' '+(n===1?uno:varios)+'">'+(n>max?icono():icono().repeat(n))+'<b>'+n+'</b><small>'+(n===1?uno:varios)+'</small></span>'
+let s=grupo(a.cores||0,nucleoH,'núcleo','núcleos')+grupo(pecheras(a),pecheraH,'pechera','pecheras')+grupo(a.hparts||0,piezaH,'pieza H','piezas H')
+return s?'<div class="hFila">'+s+'</div>':''
+}
+// Se enseña sumando: la base, o lo que juntan los integrantes, y encima lo que añaden la saga y las H. Da lo mismo que force(a).
+const fuerzaCorta=a=>dos(force(a))
+function sumandos(a){
+let paso=sagaStep(a),k=fusionPower(a),s=k*(mediaFusion(a)?.fuerza||1),g=growth(a),l=[k>1?{c:'fFusion',i:glifo('fusion'),v:s,t:'Juntos',d:dos(k)+' robots'}:{c:'fFusion',i:glifo('fuerza'),v:s,t:'Base',d:'Va solo'}]
+let mas=(c,i,x,t,d)=>{let v=s*(x-1);s+=v;l.push({c,i,v,t,d})}
+mas('fSaga',glifo('saga'),1+paso*.15,'Saga',paso?sagaName(a):'Sin bono')
+mas('fH',pecheras(a)&&!a.cores?pecheraH():a.cores||!a.hparts?nucleoH():piezaH(),1+bonusH(a),'H',bonusH(a)?'+'+dos(bonusH(a)*100)+' %':'Sin H')
+if(g>1)mas('fCrece',glifo('crece'),g,'Etapa',(titanIDs.indexOf(a.id)+1)+' de '+titanIDs.length)
+return l
+}
+function filaFuerza(a){
+if(a.ref)return ''
+return '<div class="ecuacion">'+sumandos(a).map(f=>'<span class="factor '+f.c+(f.v?'':' nulo')+'">'+f.i+'<b>'+dos(f.v)+'</b><em>'+f.t+'</em><small>'+esc(f.d)+'</small></span>').join('<i>+</i>')+'<i>=</i><span class="factor fTotal">'+glifo('fuerza')+'<b>'+dos(force(a))+'</b><em>Fuerza</em><small>total</small></span></div>'
+}
+// Versión corta para tarjetas y para la gráfica. Solo sale lo que suma.
+function miniFuerza(a){
+if(a.ref)return ''
+let k=fusionPower(a),s=(a.cores?'<span>'+nucleoH()+a.cores+'</span>':'')+(pecheras(a)?'<span>'+pecheraH()+pecheras(a)+'</span>':'')+(a.hparts?'<span>'+piezaH()+a.hparts+'</span>':'')+(k>1?'<span class="mFusion">'+glifo('fusion')+dos(k)+'</span>':'')
+return s?'<span class="miniFuerza">'+s+'</span>':''
+}
+// Las tres etapas del rango, con la suya encendida, y la que viene después.
+function etapas(a){
+let i=rating(a),s=matiz(a),sig=s<1?conSigno(i,s+1):i<levels.length-1?conSigno(i+1,-1):''
+return '<div class="etapas" style="--rango:#'+colors[i]+'">'+[-1,0,1].map(k=>'<span'+(k===s?' class="aqui" aria-current="step"':'')+'>'+conSigno(i,k)+'</span>').join('')+(sig?'<small>Siguiente etapa: '+sig+'</small>':'')+'</div>'
+}
+function bloqueFuerza(a){
+if(a.ref)return ''
+return '<div class="rangoFila">'+badge(a)+'</div>'+etapas(a)+filaH(a)+filaFuerza(a)
+}
+function fuerzas(arr){
+let el=$('#fuerzas'),lista=arr.filter(a=>!a.ref).sort((a,b)=>poder(b)-poder(a)||force(b)-force(a))
+el.parentElement.hidden=!lista.length
+el.innerHTML=lista.map((a,i)=>'<article class="fuerte"'+tinte(a)+'><button class="fuerteFoto" aria-label="Abrir ficha de '+esc(a.n)+'" onclick="edit(\''+a.id+'\')"><img data-figure="'+a.id+'" loading="lazy" src="'+pic(a)+'" alt=""></button><div class="fuerteInfo"><div class="fuerteNombre"><span class="puesto">'+(i+1)+'</span><strong>'+esc(a.n)+'</strong>'+marcas(a)+badge(a)+'</div>'+filaH(a)+(components(a).length?'<div class="fuerteCaras"><small>La forman</small>'+caras(a,6)+'</div>':'')+'</div>'+filaFuerza(a)+'</article>').join('')
+}

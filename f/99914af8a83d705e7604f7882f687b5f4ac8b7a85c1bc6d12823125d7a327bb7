@@ -1,0 +1,46 @@
+// Una fusión parte de la media de los que la forman. Con menos de dos integrantes conocidos se usa su propio rango base.
+// En las del catálogo no se vuelve a sumar la saga: ya va en el rango de cada integrante.
+// «exacto» lleva decimales: cada bono cuenta desde el primero. De ahí salen el rango y su −, neutral o +.
+function exacto(a){
+let r=mio(a,'rango');if(r>=0&&r<levels.length)return r
+let m=mediaFusion(a);return Math.min(levels.length-1,(m?m.exacta:base(a))+Math.log2(fusionPower(a))+(m&&!a.mine?0:sagaStep(a)/4)+bonusH(a))
+}
+const rangoDe=x=>Math.floor(x+1/3+1e-9)
+const signoDe=x=>{let d=x-rangoDe(x);return d<-.01?-1:d>=.19?1:0}
+const conSigno=(i,s)=>levels[i]+(s<0?' −':s>0?' +':'')
+function rating(a){return rangoDe(exacto(a))}
+const medias=new Map(),enMedia=new Set()
+function mediaFusion(a){
+let ids=components(a);if(ids.length<2||enMedia.has(a.id))return null
+let k=(a.id||'')+'|'+ids,v=medias.get(k);if(v)return v
+enMedia.add(a.id)
+try{
+let l=ids.map(get),suma=f=>l.reduce((s,b)=>s+f(b),0)/l.length
+v={exacta:suma(exacto),fuerza:suma(b=>force(b)/(1+sagaStep(b)*.15))} // la saga la pone la fusión
+}finally{enMedia.delete(a.id)}
+if(!enMedia.size){if(!medias.size)queueMicrotask(()=>medias.clear());medias.set(k,v)} // solo vale para este repintado
+return v
+}
+function textoMedia(a){
+let m=mediaFusion(a);if(!m)return ''
+let l=components(a).map(get),t=subida(a),cuenta=new Map();for(let b of l){let n=nombreRango(b);cuenta.set(n,(cuenta.get(n)||0)+1)}
+return 'Media de sus integrantes ('+[...cuenta].map(([n,k])=>(k>1?k+' × ':'')+n).join(' + ')+'): '+conSigno(rangoDe(m.exacta),signoDe(m.exacta))+'. Por unirse '+l.length+(estimatedMembers(a)>l.length?' o más':'')+', +'+t+(t==='1'?' rango.':' rangos.')
+}
+function powerInputs(a){
+if(a.ref)return ''
+let paso=(n,icono,t,d,v,ph)=>'<div class="pasoH">'+icono+'<label for="i_'+n+'"><b>'+t+'</b><small>'+d+'</small></label><button type="button" aria-label="Quitar uno" onclick="pasoH(this.form.'+n+',-1)">−</button><input id="i_'+n+'" name="'+n+'" type="number" inputmode="numeric" step="1" min="0" max="9999" placeholder="'+ph+'" value="'+v+'"><button type="button" aria-label="Añadir uno" onclick="pasoH(this.form.'+n+',1)">+</button></div>'
+return '<details class="grupo"><summary>Núcleos, pecheras y piezas H</summary><div><label'+(mediaFusion(a)?' hidden':'')+' id="rangoBase">Rango base · valoración de fans<select name="rank">'+levels.map((n,i)=>'<option value="'+i+'" '+(base(a)===i?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'+
+paso('cores',nucleoH(),'Núcleos H','+25 % cada uno',a.cores||0,'0')+paso('pechera',pecheraH(),'Pecheras con H','+20 % cada una',pecheras(a),'0')+paso('hparts',piezaH(),'Otras piezas con H','+10 % cada una',a.hparts??'','0')+
+'<div id="boost"'+(a.id?' hidden':'')+' aria-live="polite"></div><small>'+esc(a.kaiju?'Valoración según la versión y sus habilidades.':a.f?'El rango sale de la media de sus integrantes.':a.sw?'Rango según entrenamiento, armas y dominio de la Fuerza.':a.mini?'Se valora la amenaza individual, sin enjambre.':'Estimación según la clase, tamaño y habilidades del personaje.')+' Cuenta cada pieza una sola vez. Por cada 100 % acumulado con H subes un rango.</small></div></details>'
+}
+function pasoH(campo,d){campo.value=Math.min(9999,Math.max(0,(+campo.value||0)+d));campo.dispatchEvent(new Event('input',{bubbles:true}))}
+function updateBoost(f,a={}){
+a=sagaPreview(f,a)
+a={...a,cores:Math.max(0,+f.cores.value||0),hparts:Math.max(0,+f.hparts?.value||0),pechera:Math.max(0,+f.pechera?.value||0),power:+f.rank.value}
+if(a.mine){
+a={...a,members:chosenMembers(f,a),memberEstimate:f.memberEstimate?Number(f.memberEstimate.value):a.memberEstimate}
+refreshFamily(f,a)
+let rb=$('#rangoBase');if(rb)rb.hidden=!!mediaFusion(a)
+}
+$('#boost').innerHTML=badge(a)+filaFuerza(a);$('#fuerzaTop').innerHTML=bloqueFuerza(a)
+}
