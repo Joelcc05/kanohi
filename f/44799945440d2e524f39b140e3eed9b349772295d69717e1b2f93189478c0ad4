@@ -1,0 +1,62 @@
+// Edad de cada personaje dentro de su historia. No es la edad del juguete ni la de la película.
+// Fuentes consultadas a través de buscador: BIONICLEsector01, BIONICLE Wiki, Brickipedia, Wikizilla, Den of Geek, Ultraman Wiki y cronologías de Star Wars.
+// Si ninguna da la cifra, no se pone: sale «Edad desconocida». Con d:1 la cifra es una deducción y la ficha lo avisa.
+const edades={}
+const ponEdad=(ids,n,t,w,d)=>{for(let r of ids.split(' ')){let m=r.match(/^(\d+)-(\d+)$/);if(m)for(let i=+m[1];i<=+m[2];i++)edades[i]={n,t,w,d};else edades[r]={n,t,w,d}}}
+const cienMil='≈ 100.000 años'
+// BIONICLE 2001-2010
+ponEdad('gsr',100001,'+100.000 años','Los Grandes Seres lo construyeron hace más de 100.000 años.')
+ponEdad('8531-8536 8566-8568 8570-8572 8685-8690 7116',1e5,cienMil,'Los seis primeros Toa se crearon hace unos 100.000 años. Pasaron los últimos mil flotando en sus cápsulas. Otra cronología de fans les da unos 90.000.')
+ponEdad('8593 8691-8696 8953 8952 Miserix',1e5,cienMil,'Mata Nui creó a los Makuta hace unos 100.000 años.')
+ponEdad('8916-8921',95000,'+95.000 años','Mata Nui nombró a los Barraki hace unos 95.000 años, así que son todavía más viejos. Pasaron casi 80.000 encerrados en el Pozo.')
+ponEdad('8900-8903 8905',5000,'+5.000 años','Hace 5.000 años ya se rebelaron contra The Shadowed One, así que tienen más. Su edad exacta no se dice.')
+ponEdad('8625',1e5,'+100.000 años','Guarda la máscara de la Vida desde hace al menos 100.000 años.')
+ponEdad('8558 8560-8565 8550-8555 8573-8578',1e5,cienMil,'Las cronologías los sitúan en la misma época que los primeros Toa.',1)
+ponEdad('1388-1393 8540-8546 8581-8586 8594-8596 8699 7135 8601-8612 8621 8622 8811 7216 4868-4870 4877-4879 8736-8741 8762 8763 8721-8732 8910-8915 8929 8930 8939 8944-8949 8954',1e5,cienMil,'Los Matoran se crearon junto con su universo, hace unos 100.000 años, y los Toa y Turaga fueron Matoran antes. No hay una fecha propia para cada uno.',1)
+ponEdad('8923',1e5,cienMil,'El primer Hydraxon entrenó a los Toa Mata hace unos 100.000 años. Este es el Matoran Dekar, transformado con sus recuerdos.',1)
+ponEdad('8764',.5,'Recién creado','Nace de Vezok con la lanza de la Fusión, durante la misma aventura en la que aparece.')
+ponEdad('8697',.5,'Recién creado','La máscara tiene más de 100.000 años, pero el cuerpo de Toa se lo crea en esta aventura.',1)
+ponEdad('8989 8998',100001,'+100.000 años','Es la edad de su espíritu. El cuerpo se lo crea la máscara de la Vida al llegar a Bara Magna.')
+ponEdad('8985',100001,'+100.000 años','Luchó en la Guerra del Núcleo antes de que el planeta se partiera, hace unos 100.000 años.')
+ponEdad('8980 7117',100001,'+100.000 años','Nació poco antes de la Guerra del Núcleo, pero era demasiado joven para luchar en ella.')
+ponEdad('8972-8979 8981-8984 8986-8988 8991 7136',1e5,cienMil,'Los pueblos de Bara Magna vienen de antes de que el planeta se partiera, hace unos 100.000 años. No hay una fecha propia para cada uno.',1)
+// BIONICLE 2015-2016
+ponEdad('71312 70795',2000,'Miles de años','Ekimu durmió miles de años después de luchar con su hermano Makuta. La cifra exacta no se dice.')
+// Kaijū
+ponEdad('k0',20000,'+20.000 años','Ha sobrevivido 20.000 años en la Tierra, desde que la humanidad huyó.')
+ponEdad('k1',330,'≈ 330 años','Monarch calcula que nació a finales del siglo XVII. En esta película es ya adulto.')
+ponEdad('k13',280,'≈ 280 años','Monarch calcula que nació a finales del siglo XVII. En 1973 todavía está creciendo.')
+ponEdad('k2',25e7,'≈ 250 millones de años','Es la teoría de Monarch, que lo sitúa a finales del Pérmico. Un cómic solo le da miles de años.',1)
+ponEdad('k3',4500,'+4.500 años','Cayó a la Tierra hace unos 4.500 años y acabó atrapado en el hielo. Antes ya vivía en el espacio, pero no se sabe cuánto.')
+ponEdad('k4',60,'≈ 60 años','Un animal marino antiguo mutó con los residuos nucleares arrojados al mar unos 60 años antes.',1)
+ponEdad('k5',.5,'Recién creada','Nace en un laboratorio al unir una rosa, células humanas y células de Godzilla, poco antes de la película.')
+ponEdad('k6',54e7,'+540 millones de años','Es la edad de su especie, que viene del Precámbrico. Las cifras de la propia saga no coinciden. La colonia despertó en 1954.')
+ponEdad('k9',.5,'Recién construido','Apex lo termina justo antes de la batalla. Lo controla un cráneo de Ghidorah.',1)
+ponEdad('k10',.1,'Recién nacida','Sale del huevo en la misma película. Su linaje es mucho más antiguo.',1)
+ponEdad('k12',5,'≤ 5 años','Sale de células de Godzilla que llegaron al espacio. La fecha más temprana posible es 1989, y ataca en 1994.',1)
+ponEdad('arc',160000,'≈ 160.000 años','Es la edad que le dan las fichas de fans. Tiene la misma que el Padre de Ultra.')
+// Star Wars: edad en una película concreta, porque la historia avanza.
+ponEdad('75109',38,'38 años','Es su edad en La venganza de los Sith.')
+ponEdad('75110',19,'19 años','Es su edad en Una nueva esperanza.')
+ponEdad('75111 75534',41,'41 años','Es su edad en Una nueva esperanza.')
+ponEdad('75108',13,'13 años','Es su edad en La venganza de los Sith. Los clones crecen al doble de velocidad, así que su cuerpo es el de alguien de 26.')
+ponEdad('75113 75528',19,'19 años','Es su edad en El despertar de la Fuerza.')
+ponEdad('75115',32,'32 años','Es su edad en El despertar de la Fuerza.')
+ponEdad('75116',23,'23 años','Es su edad en El despertar de la Fuerza.')
+ponEdad('75117',29,'29 años','Es su edad en El despertar de la Fuerza.')
+ponEdad('75119',21,'21 años','Es su edad en Rogue One.')
+ponEdad('75524',52,'≈ 52 años','Es su edad en Rogue One.')
+ponEdad('75530',200,'≈ 200 años','Es su edad en Una nueva esperanza.')
+ponEdad('75535',32,'32 años','Es su edad en Una nueva esperanza. En su propia película es más joven.')
+ponEdad('75533',32,'≈ 32 años','Es su edad en Una nueva esperanza.')
+// Personajes con vida propia que solo comparten piezas con esos sets: no heredan su edad.
+const sinHeredar=/^(Zyglak|Irnakk|Trinuma|Gaardus|Dragón Kardas y Vezon)$/
+// Una fusión toma la edad del más viejo que la forma. Los animales montados con piezas de héroes no la heredan.
+function edadHistoria(a){
+if(edades[a.id])return edades[a.id]
+if(!a.f||a.mine||animalSuelto(a)||sinHeredar.test(a.n))return null
+if(a.n==='Makuta Spiriah')return edades[8593]
+if(a.n==='Toa Jovan')return edades[8601]
+let v=components(a).map(get).filter(b=>edades[b.id]).sort((b,c)=>edades[c.id].n-edades[b.id].n)[0]
+return v?{n:edades[v.id].n,t:edades[v.id].t,w:'Es la edad del más viejo de los que la forman, '+v.n+'. La unión en sí es mucho más reciente.',d:edades[v.id].d}:null
+}
