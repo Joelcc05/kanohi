@@ -1,0 +1,61 @@
+// Mis gráficas: guardar, ordenar y volver a abrir comparaciones. Los datos van en st.sets (nombre, participantes, escala y separación).
+const ordenes=['Más nuevas','Más antiguas','Nombre A–Z','Más altas','Más participantes']
+let ordenGraficas=0
+try{ordenGraficas=Math.min(4,Math.max(0,Number(localStorage.getItem('kanohiOrden'))||0))}catch{}
+const mismaGrafica=(a,b)=>a.m===b.m&&a.gap===b.gap&&JSON.stringify(a.ids)===JSON.stringify(b.ids)
+// Mide con la escala con la que se guardó la gráfica, no con la que está puesta ahora.
+function conEscala(m,f){let antes=st.m;st.m=m;try{return f()}finally{st.m=antes}}
+const figurasDe=b=>conEscala(b.m,()=>b.ids.map(get).map(a=>({a,h:meters(a)||0})).sort((x,y)=>x.h-y.h))
+function graficasOrdenadas(){
+let l=st.sets.map((b,i)=>({b,i,alto:Math.max(0,...figurasDe(b).map(x=>x.h/(b.m?1:100)))}))
+return l.sort([(x,y)=>y.i-x.i,(x,y)=>x.i-y.i,(x,y)=>x.b.name.localeCompare(y.b.name,'es',{numeric:true}),(x,y)=>y.alto-x.alto||y.i-x.i,(x,y)=>y.b.ids.length-x.b.ids.length||y.i-x.i][ordenGraficas])
+}
+function miniGrafica(b){
+let f=figurasDe(b).slice(-8),max=Math.max(.01,...f.map(x=>x.h)),k=Math.min(1,2.7/f.reduce((s,x)=>s+Math.max(.05,x.h/max)*.68,0))
+return '<span class="miniGrafica">'+f.map(({a,h})=>'<img data-figure="'+a.id+'" loading="lazy" alt="" src="'+pic(a)+'" style="height:'+Math.max(4,h/max*k*100).toFixed(1)+'%">').join('')+'</span>'
+}
+function resumenGrafica(b){
+let f=figurasDe(b),n=f.length;if(!n)return 'Sin participantes'
+return n+(n===1?' participante':' participantes')+' · '+['Figura','Fantasía','Lore'][b.m]+' · hasta '+conEscala(b.m,()=>height(f[n-1].a))
+}
+// Tira que sale debajo de la gráfica
+function misGraficas(){
+let el=$('#misGraficas'),l=graficasOrdenadas()
+el.innerHTML=l.length?'<div class="tiraGraficas">'+l.slice(0,10).map(({b,i})=>'<button class="tarjetaGrafica" '+(i===st.active?'aria-current="true" ':'')+'onclick="openGroup('+i+')">'+miniGrafica(b)+'<b>'+esc(b.name)+'</b><small>'+b.ids.length+(b.ids.length===1?' participante':' participantes')+'</small></button>').join('')+'</div>':'<p class="sub">Todavía no tienes ninguna. Pulsa «Elegir», monta tu comparación y dale a «Guardar».</p>'
+$('#verGraficas').hidden=!l.length
+}
+function library(){
+let l=graficasOrdenadas()
+pop('Mis gráficas','<div class="choose"><button class="hot" onclick="picker(true)">＋ Nueva gráfica</button>'+(l.length>1?'<label>Ordenar<select onchange="ordenaGraficas(this.selectedIndex)">'+ordenes.map((o,i)=>'<option'+(i===ordenGraficas?' selected':'')+'>'+o+'</option>').join('')+'</select></label>':'')+
+(l.map(({b,i})=>'<div class="fichaGrafica'+(i===st.active?' abierta':'')+'"><button class="verGrafica" onclick="openGroup('+i+')" aria-label="Abrir '+esc(b.name)+'">'+miniGrafica(b)+'</button><strong>'+esc(b.name)+(i===st.active?' <em>Abierta</em>':'')+'</strong><small>'+esc(resumenGrafica(b))+'</small><small class="quienes">'+esc(b.ids.map(j=>get(j).short||get(j).n).join(' · '))+'</small><div class="row"><button class="hot" onclick="openGroup('+i+')">Abrir</button><button onclick="renameGroup('+i+')">Renombrar</button><button onclick="removeGroup('+i+')">Eliminar</button></div></div>').join('')||'<p>Todavía no tienes ninguna. Monta una gráfica y pulsa «Guardar».</p>')+'</div>')
+}
+function ordenaGraficas(i){ordenGraficas=i;try{localStorage.setItem('kanohiOrden',i)}catch{}library();misGraficas()}
+const nombreLibre=(n,menos=-1)=>!st.sets.some((b,i)=>i!==menos&&b.name.toLowerCase()===n.toLowerCase())
+function nombrePropuesto(){
+let l=participantes().filter(a=>a.id!=='human'),c=a=>a.short||a.n,n=(l.length===0?'Mi gráfica':l.length===1?c(l[0]):l.length===2?c(l[1])+' contra '+c(l[0]):c(l.at(-1))+' y '+(l.length-1)+' más').slice(0,54),k=2,r=n
+while(!nombreLibre(r))r=n+' '+k++
+return r
+}
+function saveGroup(){
+if(!st.ids.length){picker(true);return}
+let old=st.sets[st.active],b={ids:st.ids,m:st.m,gap:st.gap}
+pop('Guardar gráfica','<div class="choose">'+miniGrafica(b)+'<label>Nombre<input id="groupName" maxlength="60" value="'+esc(old?.name||nombrePropuesto())+'"></label><small>'+esc(resumenGrafica(b))+'</small><span id="warn" role="alert"></span>'+(old?'<button class="hot" onclick="commitGroup(true)">Guardar cambios en «'+esc(old.name)+'»</button>':'')+'<button class="'+(old?'':'hot')+'" onclick="commitGroup(false)">'+(old?'Guardar como otra nueva':'Guardar')+'</button></div>')
+}
+function commitGroup(update){
+let name=$('#groupName').value.trim(),old=st.sets[st.active]
+if(!update&&old&&name===old.name)name=nombrePropuesto() // «otra nueva» sin cambiar el nombre: se le pone uno libre
+if(!name){$('#warn').textContent='Ponle un nombre.';return}
+if(!nombreLibre(name,update?st.active:-1)){$('#warn').textContent='Ya tienes una gráfica con ese nombre. Cambia el nombre.';return}
+if(!update)st.active=st.sets.length
+st.sets[st.active]={name,ids:[...st.ids],gap:st.gap,m:st.m}
+dlg.close();save();notice('Guardada en Mis gráficas: '+name)
+}
+function renameGroup(i){
+pop('Cambiar nombre','<div class="choose"><label>Nombre<input id="groupName" maxlength="60" value="'+esc(st.sets[i].name)+'"></label><span id="warn" role="alert"></span><button class="hot" id="okNombre">Guardar nombre</button></div>')
+$('#okNombre').onclick=()=>{
+let n=$('#groupName').value.trim();if(!n||!nombreLibre(n,i)){$('#warn').textContent=n?'Ya tienes una gráfica con ese nombre.':'Ponle un nombre.';return}
+st.sets[i].name=n;save();library()
+}
+}
+function openGroup(i){let b=st.sets[i];Object.assign(st,{ids:b.ids.slice(),m:b.m,gap:b.gap,active:i});dlg.close();save();ir('comparar');scrollTo({top:0,behavior:'smooth'})}
+function removeGroup(i){if(!confirm('¿Eliminar la gráfica «'+st.sets[i].name+'»? Las fichas se conservan.'))return;st.sets.splice(i,1);if(st.active===i)st.active=null;else if(st.active>i)st.active--;save();library()}

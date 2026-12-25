@@ -1,0 +1,74 @@
+const titanIDs=['m20240045','m20240058','m20240073']
+const titanText=[
+['Várkon · El cautivo',45,4,'En 2016, varios titanes se fundieron en un solo cuerpo. Los guardianes lo encerraron en la prisión BIONICLE. Cada noche, sus cuatro núcleos latían al ritmo de los pasos de los gigantes.'],
+['Várkon · La mutación',58,4,'Décadas de combates contra gigantes cambiaron su cuerpo. Várkon conservó los mismos cuatro núcleos, pero cada golpe reforzó su armadura. Un día detuvo con una mano el puño que antes lo derribaba.'],
+['Várkon · El liberado',73,6,'Várkon despertó dos núcleos más y conectó los seis a dos piezas H de su armadura. Los cerrojos vibraron al ritmo de su pecho. Clavó las garras en las puertas y vio amanecer por primera vez en décadas.']]
+function addTitan(){
+if(st.hasTitan){
+if(st.titanRevision===2)return false
+st.titanRevision=2
+titanIDs.forEach((id,i)=>{let a=st.mods[id];if(!a)return;a.cores=titanText[i][2];if(i===2)a.hparts=2;if(!a.desc||['En 2016, varios titanes','Durante décadas, Várkon','Cuando despertó el octavo'].some(x=>a.desc.startsWith(x)))a.desc=titanText[i][3]})
+for(let s of st.sagas)if(s.note?.includes('Tres etapas, ocho núcleos'))s.note='Várkon mutó en prisión. Tres etapas, seis núcleos, dos piezas H y una fuga.'
+return true}
+st.hasTitan=true;st.titanRevision=2;st.original=false
+let ids=titanIDs.slice()
+titanText.forEach(([n,h,cores,desc],i)=>{
+let id=ids[i]
+st.mods[id]??={n,h,g:0,t:0,cores,hparts:i===2?2:undefined,desc,color:'#b687ff',power:5,manual:true,mine:true}
+if(!st.owned.includes(id))st.owned.push(id)
+})
+let s=st.sagas.find(it=>it.name.toUpperCase()==='TITAN 2024')
+if(s)s.ids=Array.from(new Set([...s.ids,...ids]))
+else st.sagas.push({name:'TITAN 2024',color:'#b687ff',note:'Várkon, la fusión que mutó en prisión. Tres etapas, seis núcleos, dos piezas H y una fuga.',ids})
+if(!st.sets.some(b=>b.ids.join()===ids.join()))st.sets.push({name:'TITAN 2024 · Evolución',ids:ids.slice(),m:1,gap:0})
+return true
+}
+function titanInfo(id){if(!titanIDs.includes(id))return {};let a=st.mods[id]||{};return {f:true,parts:'TITAN 2024 · Fusión de titanes de 2016',...(a.memberEstimate==null?{members:Array.from(new Set(['71313','71314','71315','71316',...(a.members||[])])),memberEstimate:0}:{})}}
+function titanStory(){
+let ids=titanIDs.filter(id=>st.mods[id])
+let index=st.sagas.findIndex(s=>s.name.toUpperCase()==='TITAN 2024');pop('TITAN 2024','<section class="story"><div class="row"><button class="hot" onclick="compareTitan()">Comparar las etapas</button>'+(index<0?'':'<button onclick="showSaga('+index+')">Ver fichas</button>')+'</div>'+ids.map(id=>{
+let a=get(id)
+return '<article><button onclick="zoom(this.firstElementChild)" aria-label="Ampliar '+esc(a.n)+'"><img data-figure="'+id+'" alt="" src="'+pic(a)+'"></button><div><b>'+esc(a.n)+'</b><small>'+fmt(a.h)+' cm → '+fmt(fantasyHeight(a))+' m · '+fmt(mass(a))+' t '+(a.t?'':'aprox.')+'</small>'+badge(a)+filaH(a)+'<p>'+esc(a.desc)+'</p><button class="link" onclick="dlg.close();edit(\''+id+'\')">Ver ficha ›</button></div>'+filaFuerza(a)+'</article>'
+}).join('')+'</section>')
+}
+function compareTitan(){
+let ids=titanIDs.filter(id=>st.mods[id]),i=st.sets.findIndex(b=>b.ids.join()===ids.join()&&b.m===1)
+if(i>=0)openGroup(i)
+else{st.active=null;st.ids=ids;st.m=1;dlg.close();save();}
+ir('comparar')
+}
+function sagaStep(a){
+if(a.step!=null)return a.step
+if(a.mine){let i=st.sagas.findLastIndex(s=>s.ids.includes(a.id));return i===-1?Math.max(0,...(a.cycles||[]).map(y=>Object.keys(years).indexOf(y))):12+i}
+return a.ref||a.kaiju||a.sw||a.line&&a.line!=='BIONICLE'?0:Math.max(0,Object.keys(years).indexOf(String(a.y)))
+}
+function growth(a){return 1+Math.max(0,titanIDs.indexOf(a.id))*.1}
+function force(a){return (1+sagaStep(a)*.15)*(1+(a.cores||0)/4+(a.hparts||0)/10)*growth(a)*fusionPower(a)*(mediaFusion(a)?.fuerza||1)}
+function sagaName(a){let i=sagaStep(a);return i>=12?st.sagas[i-12].name:years[Object.keys(years)[i]]||''}
+const entryBio='https://files.maskofdestiny.com/story/books/guides/Bionicle%20Encyclopedia.pdf'
+function loreMeasure(a){
+let n=Number(a.id)
+if(a.ref||a.kaiju||a.id==='gsr')return [a.h,a.id==='gsr'?'≈ ':'',a.ref?'Mundo real':'Altura de referencia']
+if(a.id==='Tahtorak')return [12.192,'> ','Más de 40 pies · Enciclopedia BIONICLE']
+if(a.id==='human')return [1.8,'','Estatura de referencia']
+if(a.sw||a.line==='Hero Factory'||a.line==='Creator'||a.mine)return [fantasyHeight(a),'',a.mine?'Creación propia · escala de fantasía':'Otro universo · escala de fantasía']
+if([[8531,8536],[8566,8568],[8570,8572],[8601,8606],[8685,8690],[8727,8732],[8736,8741],[8762,8763],[8910,8915]].some(([lo,hi])=>lo<=n&&hi>=n)||[7116,7135,8596,8699].includes(n))return [2.19,'≈ ','Media publicada de los Toa · 1,6 bio']
+return [a.h*2.19/16,'≈ ','Estimación proporcional a un Toa de 16 cm · sin altura confirmada']
+}
+function meters(a){return st.m===2?loreMeasure(a)[0]:st.m===1?fantasyHeight(a):a.h}
+function shownHeight(a){
+if(a.id==='gsr')return '≈ '+fmt(a.h/1000)+' km'
+if(st.m===2){let [h,s]=loreMeasure(a);return s+fmt(Math.round(h*100)/100)+' m'}
+return (st.m&&a.f&&!a.mine?'≈ ':mark(a))+fmt(meters(a))+(st.m?' m':' cm')
+}
+function loreLine(a){let [h,s,source]=loreMeasure(a);return '<small class="measure">'+s+fmt(Math.round(h*100)/100)+' m · '+esc(source)+'</small>'}
+function scaleGuide(){
+pop('Las tres escalas','<div class="choose"><h3>Figura · cm</h3><span>La medida de tu montaje. En las referencias reales se muestra su miniatura a 1:100.</span><h3>Fantasía · m</h3><span>Cada cm equivale a 1 m. Para tus creaciones, cada cm son 10 m. Las fusiones de catálogo ganan un 25 % de altura y miden como mínimo un 50 % más que el componente mayor. En las minifusiones solo se aplica el 25 %.</span><h3>Lore · m</h3><span>Los Matoran miden en bio. Un bio son unos 1,37 m. Un Toa medio mide 1,6 bio, unos 2,19 m. Para Tahtorak se documentan más de 40 pies. La gráfica usa el límite inferior.</span><span>Cuando falta una medida, usamos la proporción de un Toa de 16 cm y lo indicamos como estimación. Las creaciones y otras colecciones conservan la escala de fantasía. El humano, los kaijū y el mundo mantienen sus alturas. Los aumentos de las fusiones de catálogo solo se aplican en Fantasía. Los pesos inventados se ocultan en Lore.</span><a target="_blank" rel="noopener" href="'+entryBio+'#page=11">Enciclopedia BIONICLE · Bio ↗</a><a target="_blank" rel="noopener" href="'+entryBio+'#page=102">Tahtorak ↗</a><a target="_blank" rel="noopener" href="https://greg.thegreatarchives.com/gregfs-blog/2008-11-03-mata-nui-revealed">El Gran Espíritu ↗</a><small>La altura se mide desde el suelo. Puedes ajustar el margen sobre la cabeza en la ficha para excluir armas y alas. Las fotos parciales solo permiten comparar la parte visible.</small></div>')
+}
+const overHead={...{"2282":5,"2283":19,"4868":35,"4869":21,"4870":29,"4877":28,"4878":38,"4879":10,"6126":17,"6202":5,"6203":7,"6223":15,"6227":10,"6283":14,"6944":29,"7116":30.7,"7117":11,"7135":13,"7136":31,"7137":9,"7138":15,"7147":10,"7148":9,"7156":16,"7157":7,"7162":31,"7165":14,"7716":15,"7719":21,"8534":34,"8540":18,"8541":22,"8545":42,"8566":7,"8572":0.5,"8587":15,"8588":25,"8589":14,"8590":31,"8591":16,"8592":15,"8596":34,"8602":9,"8603":32,"8615":26,"8616":9,"8618":6,"8619":5,"8623":19,"8625":11,"8686":15,"8688":6,"8689":26.4,"8690":5,"8691":14,"8692":21,"8699":29,"8721":26,"8725":26,"8726":18,"8727":9,"8729":7,"8731":12,"8732":19,"8740":22,"8741":17,"8762":20,"8763":27,"8900":14,"8901":10,"8902":14,"8903":6,"8905":15,"8912":14,"8914":30,"8920":7,"8921":18,"8923":13,"8924":7,"8930":19,"8935":21,"8939":10,"8940":8,"8945":13,"8952":16,"8953":11,"8972":44,"8973":22,"8974":19,"8975":22,"8976":22,"8978":25,"8981":25,"8982":28,"8984":20,"8985":22,"8986":13,"8987":18,"8989":7,"8991":18,"8998":6,"44000":7,"44001":21,"44005":5,"44006":11,"44007":16,"44010":5,"44012":31,"44013":15,"44014":14,"70785":6,"70786":13,"70787":8.2,"70791":25,"70793":22,"70795":10,"71308":0,"71310":15,"71313":28,"71315":22,"75109":11,"75110":5,"75112":19,"75116":7,"75117":7,"75524":7,"75529":15,"75533":7,"75537":24,"8593+8596":30,"8621+8622+8623":8,"8755+8756":31,"8755+8761":8,"8737+8739+8741":9,"8755+8756+8761":10,"8540+8541+8542+8543+8544+8545":18,"8533+8535+8536":14,"8584+8585+8586":29,"8587+8590+8591":10,"8587+8592":23,"8588+8589+8592":14,"8590+8591+8592":12,"8601+8604+8605":31,"8601+8602+8603+8604+8605+8606":15,"70778+70784":6,"70780+70786":11,"70781+70789":6,"70791+70792+70793":21,"70794+70795":17,"7116+7117+7135+7136+7137+7138":36,"8686+8691+8944+8947":13,"8728+8729+8730":29,"8900+8903":30,"8900+8902+8905":34,"8901+8904":14,"8901+8903+8904":20,"8916+8917+8921":32},'71301+71306':33.6,'71302+71307':0,'71300+71305':16.3,'71304+71309':4,'71303+71308':20.6,'70790+70795+71303+71308+71309+71310+71316':13.5,'k3':29.5,'k0':1,'k1':10,'k2':4,'8733+8734+8764':9}
+function headMargin(a){return Math.min(60,Math.max(0,a.above??(a.photo?0:overHead[a.id]||0)))}
+function figureScale(a){return 1/(1-headMargin(a)/100)}
+function photoScale(a){
+if(a.ref)return ''
+return '<details class="tune"><summary>Ajustar altura de la imagen</summary><p>Mueve la línea hasta la parte superior del casco o de la cabeza. Las armas que sobresalgan no contarán en la altura.</p><div><img data-figure="'+(a.id||'')+'" src="'+pic(a)+'" alt=""><i style="top:'+headMargin(a)+'%"></i></div><label>Margen superior<input type="range" min="0" max="60" step="0.1" name="above" value="'+headMargin(a)+'" oninput="this.closest(\'.tune\').querySelector(\'i\').style.top=this.value+\'%\'"></label></details>'
+}

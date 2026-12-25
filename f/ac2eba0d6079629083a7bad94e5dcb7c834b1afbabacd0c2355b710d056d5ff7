@@ -1,0 +1,29 @@
+function validateSets(o){
+o.sets??=[];o.sagas??=[];o.active=null
+if(!Array.isArray(o.sagas)||!o.sagas.every(s=>typeof s.name==='string'&&/^#[a-f0-9]{6}$/i.test(s.color)&&s.ids.every(i=>typeof i==='string'&&(Object.hasOwn(data,i)||Object.hasOwn(o.mods,i)))))throw Error()
+if(!Array.isArray(o.sets)||!o.sets.every(b=>typeof b.name==='string'&&Array.isArray(b.ids)&&b.ids.every(i=>typeof i==='string'&&(Object.hasOwn(data,i)||Object.hasOwn(o.mods,i)))&&[0,1,2].includes(b.m)&&[0,1,2].includes(b.gap)))throw Error()
+}
+function statusBar(){
+// Al volver a abrir la app se reconoce si lo que hay en pantalla es una gráfica guardada
+if(!st.sets[st.active]&&st.ids.length){let i=st.sets.findIndex(b=>mismaGrafica(b,st));if(i>=0)st.active=i}
+let b=st.sets[st.active]
+$('#saved').textContent='Mis gráficas · '+st.sets.length
+$('#pick').innerHTML=glifo('elegir')+'<span>Elegir · '+st.ids.length+'</span>'
+$('#current').textContent=b?b.name+(JSON.stringify(b.ids)!==JSON.stringify(st.ids)||b.m!==st.m||b.gap!==st.gap?' · con cambios sin guardar':''):'Gráfica sin guardar'
+}
+function pop(title,body){dlg.innerHTML='<div class="row"><h2>'+title+'</h2><button aria-label="Cerrar" onclick="dlg.close()">✕</button></div>'+body;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+function picker(blank=false,pre,submit){
+let ids=pre?pre.slice():blank?[]:st.ids.slice()
+pop(blank?'Nueva gráfica':'Elegir participantes','<div class="choose"><input id="find" type="search" placeholder="Nombre o número"><select id="group" aria-label="Filtrar participantes"><option>Todos</option><option>Selección actual</option><option>Mi colección</option><option>Fusiones</option><option>Mis robots</option><option>Mundo</option><option>Mis fotos</option><option>Kaijū</option><option>Minis</option><option>Dragones</option><option>Star Wars</option><option>Hero Factory</option></select><div class="row"><small id="total"></small><button id="empty">Vaciar selección</button></div><div id="options"></div><button class="hot" id="apply">Ver comparación</button></div>')
+let items=all().sort((a,b)=>Number(ids.includes(b.id))-Number(ids.includes(a.id))||a.n.localeCompare(b.n,'es'))
+function render(){
+let q=$('#find').value.trim().toLowerCase(),g=$('#group').selectedIndex
+$('#total').textContent=ids.length+' en la gráfica'
+$('#options').innerHTML=items.filter(a=>[true,ids.includes(a.id),st.owned.includes(a.id),a.f,a.mine,a.ref,a.photo||a.id===titanIDs[2],a.kaiju,a.mini,a.dragon,a.sw,a.line==='Hero Factory'][g]&&(a.n+' '+a.id+' '+(a.y||'')+' '+(a.parts||'')).toLowerCase().includes(q)).map(a=>'<label class="choice"><input type="checkbox" value="'+a.id+'" '+(ids.includes(a.id)?'checked':'')+'><img data-figure="'+a.id+'" loading="lazy" src="'+pic(a)+'" alt=""><span>'+esc(a.n)+'<small>'+esc(a.y||a.line||a.place||'Creación propia')+' · '+height(a)+'</small>'+badge(a)+(a.f?caras(a,4):'')+'</span></label>').join('')||'<p>Sin coincidencias</p>'}
+$('#options').onchange=e=>{let i=e.target.value;if(e.target.checked)ids.push(i);else ids=ids.filter(j=>j!==i);$('#total').textContent=ids.length+' en la gráfica';if($('#group').selectedIndex===1)render()}
+$('#empty').onclick=()=>{ids=[];render()};$('#find').oninput=$('#group').onchange=render
+$('#apply').onclick=()=>{if(submit){submit(ids);return}if(blank)st.active=null;st.ids=ids;dlg.close();save();ir('comparar');if(blank&&ids.length)saveGroup()};render()}
+function reference(){
+pop('Nueva referencia','<div class="choose"><label>Nombre<input id="refName" maxlength="54"></label><label>Altura en metros<input inputmode="decimal" id="refH"></label><small>Se mostrará en Mundo como una barra a escala.</small><span id="warn"></span><button class="hot" id="addRef">Añadir y comparar</button></div>')
+$('#addRef').onclick=()=>{let h=Number($('#refH').value.replace(',','.')),n=$('#refName').value.trim();if(!n||!(h>=.01&&h<=100000)){ $('#warn').textContent='Revisa el nombre y la altura.';return}let id='m'+Date.now();st.mods[id]={n,h,ref:true,place:'Personal',manual:true};dlg.close();toggle(id)}
+}

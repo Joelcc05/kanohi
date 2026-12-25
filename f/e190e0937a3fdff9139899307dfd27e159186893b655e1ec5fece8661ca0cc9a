@@ -1,0 +1,83 @@
+function components(a){
+if(!a.id&&!a.mine)return []
+return [...new Set(a.mine?a.members||[]:a.f?a.id.split('+'):[])].filter(i=>i!==a.id&&(data[i]||st.mods[i]))
+}
+function estimatedMembers(a){
+let n=a.memberEstimate
+return a.mine&&Number.isInteger(n)&&n>=2&&n<=9999?n:0
+}
+function fusionPower(a){return Math.max(1,components(a).length,estimatedMembers(a))}
+function fusionTier(a){return Math.floor(Math.log2(fusionPower(a)))}
+function fusionLabel(a){
+let known=components(a).length,estimate=estimatedMembers(a),n=Math.max(known,estimate)
+return (estimate>known?'≈ ':'')+n+(n===1?' integrante':' integrantes')
+}
+function familyTiles(arr,conCaras){return '<div class="partsList">'+arr.map(b=>'<article><button type="button" class="partImage" aria-label="Ampliar '+esc(b.n)+'" onclick="zoom(this.firstElementChild)"><img data-figure="'+b.id+'" loading="lazy" src="'+pic(b)+'" alt=""></button><strong>'+esc(b.n)+'</strong><span>'+height(b)+'</span>'+badge(b)+(conCaras?caras(b,4):'')+'<small>'+esc(b.mine?'Creación propia':b.id.includes('+')?'Fusión':'#'+b.id)+(st.owned.includes(b.id)?' · ✓':'')+'</small><button type="button" class="partLink" onclick="inspectPart(\''+b.id+'\')">Ver ficha</button></article>').join('')+'</div>'}
+function familyStats(a){
+let known=components(a).length,estimate=estimatedMembers(a),n=Math.max(known,estimate),tier=fusionTier(a)
+let bonus='+'+tier+' '+(tier===1?'rango':'rangos')
+if(!a.mine)return '<span class="fusePower">'+glifo('fusion')+fusionLabel(a)+' · Fuerza ×'+fusionPower(a)+(tier?' · '+bonus:'')+'</span>'+(mediaFusion(a)?'<small class="memberHint">'+esc(textoMedia(a))+'</small>':'')
+let note=a.memberEstimate&&!estimate?'Escribe un número entero de 2 a 9999 o deja el campo vacío.':estimate&&estimate<known?'Se usa el mínimo de '+known+' robots que ya has marcado.':!estimate&&known<2?'Marca dos o más robots o indica el total de la fusión.':''
+return '<div class="memberSum">'+known+(known===1?' identificado':' identificados')+' + '+(n-known)+' sin identificar <b>= '+n+(n===1?' robot':' robots')+'</b></div>'+
+(note?'<small class="memberHint">'+note+'</small>':'')+
+'<div class="memberPower"><span>Fusión ×'+fusionPower(a)+(tier?' · '+bonus:'')+'</span><strong>Fuerza total ×'+dos(force(a))+'</strong></div>'+(mediaFusion(a)?'<small class="memberHint">'+esc(textoMedia(a))+'</small>':'')
+}
+function adjustMembers(f,delta){
+let field=f.memberEstimate,known=Number(field.dataset.known)||0
+let current=Math.max(known,Number(field.value)||0)
+field.value=delta?Math.min(9999,Math.max(2,known,Math.floor(current)+delta)):''
+field.dispatchEvent(new Event('input',{bubbles:true}))
+}
+function familySelection(ids){
+return ids.length?familyTiles(ids.map(get))+'<button type="submit" class="combine" value="family">Guardar y comparar juntos</button>':''
+}
+function refreshFamily(f,a){
+let stats=f.querySelector?.('[data-family-stats]'),selection=f.querySelector?.('[data-family-selection]')
+let field=f.memberEstimate
+if(field?.dataset){
+let known=components(a).length,n=Math.max(known,estimatedMembers(a))
+field.dataset.known=known;field.placeholder=known>=2?String(known):"Automático"
+let minus=f.querySelector('[data-member-minus]'),plus=f.querySelector('[data-member-plus]'),auto=f.querySelector('[data-member-auto]')
+if(minus)minus.disabled=n<=Math.max(known,2)
+if(plus)plus.disabled=n>=9999
+auto?.setAttribute?.('aria-pressed',String(field.value===''))
+}
+if(stats)stats.innerHTML=familyStats(a)
+if(!selection?.dataset)return
+let ids=components(a),key=ids.join(',')
+if(selection.dataset.familySelection!==key){selection.dataset.familySelection=key;selection.innerHTML=familySelection(ids)}
+}
+function familyBlock(a){
+if(a.ref||a.kaiju||a.sw)return ''
+let members=components(a),others=a.id?all().filter(b=>b.f&&components(b).includes(a.id)):[]
+let estimate=a.mine?'<div class="memberTotal"><label for="memberEstimate">Total de robots</label><button type="button" data-member-auto aria-pressed="'+!estimatedMembers(a)+'" onclick="adjustMembers(this.form,0)">Automático</button></div>'+
+'<div class="memberStepper"><button type="button" data-member-minus aria-label="Restar un robot" onclick="adjustMembers(this.form,-1)">−</button>'+
+'<input type="number" id="memberEstimate" inputmode="numeric" name="memberEstimate" min="2" max="9999" step="1" placeholder="'+(members.length>=2?members.length:'Automático')+'" data-known="'+members.length+'" value="'+(estimatedMembers(a)||'')+'">'+
+'<button type="button" data-member-plus aria-label="Sumar un robot" onclick="adjustMembers(this.form,1)">+</button></div>':''
+let links=members.length||a.mine?'<section class="family"><h3>Integrantes de la fusión</h3>'+estimate+'<div data-family-stats aria-live="polite">'+familyStats(a)+'</div><div data-family-selection="'+members.join(',')+'">'+familySelection(members)+'</div></section>':''
+if(others.length)links+='<details class="family" open><summary>Fusiones en las que participa · '+others.length+'</summary>'+familyTiles(others,true)+'</details>'
+if(a.mine)links+='<details class="family elegirPartes" ontoggle="if(this.open)loadMembers(this,\''+(a.id||'')+'\')"><summary>Elegir integrantes con foto</summary><small>Toca una foto para añadirla o quitarla. La altura de tu creación sigue tu medida personal.</small><input type="search" placeholder="Buscar por nombre o número" aria-label="Buscar integrante" oninput="searchMembers(this.closest(\'details\'))"><div class="strip filtroPartes">'+['Todos','Elegidos','Mi colección','Fusiones','Mis robots'].map((t,i)=>'<button type="button" aria-pressed="'+!i+'" onclick="filtraPartes(this,'+i+')">'+t+'</button>').join('')+'</div><div class="memberChoices"></div></details>'
+return links
+}
+function inspectPart(id){
+let a=get(id),box=$('#partInfo')
+box.innerHTML='<button class="partBack" onclick="this.closest(\'dialog\').close()">‹ Volver</button><h2>'+esc(a.n)+'</h2><button class="partImage" aria-label="Ampliar foto" onclick="zoom(this.firstElementChild)"><img data-figure="'+a.id+'" src="'+pic(a)+'" alt=""></button><strong>'+height(a)+(weight(a)==='—'?'':' · '+weight(a))+'</strong>'+bloqueFuerza(a)+textoLargo(a)+(components(a).length?'<h3>La forman</h3>'+familyTiles(components(a).map(get)):'')+(st.m===2?loreLine(a):'')+'<small>'+esc(a.parts||labelSag(a)||years[a.y]||'')+'</small>'
+box.showModal();box.scrollTop=0
+}
+function loadMembers(el,id){
+let area=el.querySelector('.memberChoices')
+if(area.dataset.done)return
+area.dataset.done='1';area.onchange=()=>$('form').cores.oninput()
+let ids=id?components(get(id)):[]
+area.innerHTML=all().filter(a=>!a.kaiju&&!a.ref&&a.id!=='gsr'&&a.id!==id&&!components(a).includes(id)).sort((a,b)=>Number(ids.includes(b.id))-Number(ids.includes(a.id))||a.n.localeCompare(b.n,'es')).map(a=>'<label data-id="'+a.id+'" data-t="'+esc((a.n+' '+a.id+' '+(a.y||'')+' '+(a.parts||'')).toLowerCase())+'"><input name="part" type="checkbox" value="'+a.id+'" '+(ids.includes(a.id)?'checked':'')+'><img data-figure="'+a.id+'" loading="lazy" src="'+pic(a)+'" alt=""><b>'+esc(a.n)+'</b><small>'+(a.mine?'Mío':a.f?'Fusión':'#'+a.id)+'</small>'+(a.f?caras(a,3):'')+'</label>').join('')+'<p class="sub" hidden>Sin coincidencias</p>'
+}
+function filtraPartes(b,i){let d=b.closest('details');d.dataset.filtro=i;for(let o of b.parentElement.children)o.setAttribute('aria-pressed',o===b);searchMembers(d)}
+function searchMembers(d){
+let q=d.querySelector('input[type=search]').value.toLowerCase().trim(),i=+d.dataset.filtro||0,n=0
+for(let l of d.querySelectorAll('.memberChoices label')){let a=i>1?get(l.dataset.id):null;l.hidden=!(l.dataset.t.includes(q)&&(i===0||i===1&&l.querySelector('input').checked||i===2&&st.owned.includes(l.dataset.id)||i===3&&a.f||i===4&&a.mine));if(!l.hidden)n++}
+let v=d.querySelector('.memberChoices .sub');if(v)v.hidden=n>0
+}
+function chosenMembers(f,a){
+if(!a.mine||!f.querySelector?.('.memberChoices')?.dataset?.done)return a.members||[]
+return Array.from(f.querySelectorAll('input[name=part]:checked'),i=>i.value)
+}

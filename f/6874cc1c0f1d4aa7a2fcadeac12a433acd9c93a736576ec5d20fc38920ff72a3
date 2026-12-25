@@ -1,0 +1,79 @@
+const years={2001:'Mata Nui',2002:'Bohrok y Nuva',2003:'Máscara de la Luz',2004:'Metru Nui',2005:'Hordika y Visorak',2006:'Voya Nui',2007:'Mahri Nui',2008:'Karda Nui',2009:'Bara Magna',2010:'Stars',2015:'Okoto',2016:'Viaje hacia la Unidad'}
+const key='kanohi1',defaults=['human','8583','8534',...(innerWidth>700?['71308','71310']:['71310'])],tabs=['Catálogo','Fusiones','Mundo','Mis robots','Mi colección','Kaijū']
+let st={sagas:[],sets:[],active:null,owned:[],mods:{},ids:defaults.slice(),m:1,gap:0},tab=0,timer
+let seeded=false;try{let stored=localStorage.getItem(key);if(stored){Object.assign(st,JSON.parse(stored))}else{Object.assign(st,JSON.parse(JSON.stringify(coleccionInicial)),{time:0});seeded=true}}catch{}
+const get=id=>({...(st.mods[id]?.members?.length>=2||st.mods[id]?.memberEstimate>=2?{f:true}:{}),...data[id],...st.mods[id],...titanInfo(id),id}),all=()=>[...new Set([...Object.keys(data),...Object.keys(st.mods)])].map(get),pic=a=>a.photo||(a.id===titanIDs[2]?varkonImage():pics[a.id])||(a.ref?pics.bar:sinFoto(a)),mark=a=>a.manual?'':a.url?'> ':a.ref?'':'≈ ',height=shownHeight,mass=a=>a.t||(a.ref||a.kaiju||a.id==='gsr'?0:Math.max(.01,Math.round(100*(a.g?(a.g*(fantasyHeight(a)/a.h)**3):75*(fantasyHeight(a)/16)**3))/100)),weight=a=>st.m===2&&!a.kaiju?'—':st.m?(mass(a)?(a.t&&!['k2','k3','k11','k13'].includes(a.id)?'':'≈ ')+fmt(mass(a))+' t':'—'):(a.g?fmt(a.g)+' g':'—')
+function notice(s){clearTimeout(timer);$('#notice').textContent=s;$('#notice').hidden=false;timer=setTimeout(()=>$('#notice').hidden=true,2600)}
+function save(){medias.clear();draw();list();persist()}
+function reset(){st.active=null;st.ids=defaults.slice();st.gap=0;save()}
+function unit(m){st.m=m;save()}
+function gap(){st.gap=(st.gap+1)%3;save()}
+function toggle(id){if(st.ids.includes(id))st.ids=st.ids.filter(i=>i!==id);else st.ids.push(id);save();let v=document.body.dataset.vista;if(v==='comparar'){if(st.ids.includes(id))reveal(id)}else notice(st.ids.includes(id)?'Añadido a la gráfica':'Quitado de la gráfica')}
+function change(i){tab=i;$('#query').value='';$('#year').value='';$('#category').value='';filtros(false);list();persist();ir('fichas');scrollTo(0,0)}
+function own(id){st.owned=st.owned.includes(id)?st.owned.filter(i=>i!==id):[...st.owned,id];save()}
+function list(){
+categories();$('#ref').hidden=tab!==2;
+pintaDock();pintaProgreso()
+
+$('nav').innerHTML=tabs.map((t,i)=>[1,3].includes(i)?'':'<button class="'+(tab===i?'active':'')+'" onclick="change('+i+')">'+t+(i===4?' · '+st.owned.length:'')+'</button>').join('');$('nav').hidden=[1,3].includes(tab);$('#rapidos').hidden=tab!==0
+$('#year').hidden=[2,5].includes(tab);$('#category').hidden=[2,3,5].includes(tab)
+let q=$('#query').value.toLowerCase().trim(),y=$('#year').value,sort=$('#order').selectedIndex
+let cat=$('#category').value;let arr=all().filter(a=>matches(a,cat)&&(tab===0?(y.startsWith('s')||!a.ref&&(!a.kaiju||/^[sr]/.test(cat)||filtroBando[cat])||cat.startsWith('s')):tab===1?a.f:tab===2?a.ref:tab===3?a.mine:tab===5?a.kaiju:st.owned.includes(a.id))&&(!y||tab===2||y.startsWith('s')&&st.sagas[+y.slice(1)]?.ids.includes(a.id)||a.cycles?.includes(y)||a.y==y&&(!a.line||a.mini))&&((a.n+' '+labelSag(a)+' '+(a.line||'')+' '+a.id+' '+(a.parts||'')+' '+(a.short||'')+' '+(years[a.y]||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'')).toLowerCase().includes(q.normalize('NFD').replace(/[\u0300-\u036f]/g,''))).sort([(a,b)=>meters(a)-meters(b),(a,b)=>meters(b)-meters(a),(a,b)=>a.n.localeCompare(b.n),(a,b)=>(st.m?mass(b):b.g||0)-(st.m?mass(a):a.g||0),(a,b)=>rating(b)-rating(a)||force(b)-force(a)][sort])
+$('#count').textContent=arr.length?arr.length+' fichas · ≈ estimación · > mínimo'+(st.m===2?' documentado':' LEGO'):tab===3?'Crea tu primer robot con el botón naranja.':tab===4&&!st.owned.length?'Marca «Lo tengo» en el catálogo para empezar tu colección.':'Sin resultados. Prueba otro nombre o saga.'
+let clave=[tab,q,y,cat,sort,st.m].join('|');if(clave!==lista.clave){lista.clave=clave;lista.n=lista.tanda}
+lista.arr=arr;lista.pendiente=true;if(document.body.dataset.vista==='fichas')pintaTarjetas()
+}
+// Solo se crean las tarjetas que se van a ver; al bajar se añaden más.
+const lista={arr:[],html:[],n:24,tanda:24,clave:'',pendiente:false,vigia:null}
+function pintaTarjetas(){
+lista.pendiente=false
+let g=$('.grid'),nuevo=lista.arr.slice(0,lista.n).map(tarjeta),viejo=lista.html
+// Si la lista es la misma, solo se cambia la tarjeta tocada: no salta la pantalla ni se vuelven a preparar las fotos.
+if(viejo.length===nuevo.length&&g.children.length===nuevo.length)nuevo.forEach((h,i)=>{if(h!==viejo[i])g.children[i].outerHTML=h})
+else g.innerHTML=nuevo.join('')
+lista.html=nuevo;vigila()
+}
+function masTarjetas(){
+if(document.body.dataset.vista!=='fichas'||lista.pendiente||lista.n>=lista.arr.length)return
+let mas=lista.arr.slice(lista.n,lista.n+lista.tanda).map(tarjeta);lista.html.push(...mas);$('.grid').insertAdjacentHTML('beforeend',mas.join(''));lista.n+=lista.tanda;vigila()
+}
+function vigila(){
+let u=$('.grid').lastElementChild
+if(!lista.vigia)lista.vigia=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting))masTarjetas()},{rootMargin:'1400px'})
+lista.vigia.disconnect();if(u&&lista.n<lista.arr.length)lista.vigia.observe(u)
+}
+function tarjeta(a){let yes=st.ids.includes(a.id);if(a.id===titanIDs[2])return varkonCard(a,yes)
+return '<article class="card '+(a.mine?'mine ':'')+(yes?'chosen':'')+'"'+tinte(a)+'><button class="detail" onclick="edit(\''+a.id+'\')"><small>'+esc(a.line||years[a.y]||a.place||labelSag(a)||'Creación propia')+(a.f?' · Fusión':'')+'</small><img data-figure="'+a.id+'" loading="lazy" alt="" src="'+pic(a)+'"><strong>'+esc(a.n)+'</strong>'+marcas(a)+'<em>'+height(a)+'</em> <small class="mass"> '+weight(a)+'</small>'+badge(a)+miniFuerza(a)+(!a.ref&&force(a)>1?'<small class="bonus">'+glifo('fuerza')+'Fuerza ×'+dos(force(a))+'</small>':'')+(a.f?caras(a,4):'')+'</button><button class="add '+(yes?'hot':'')+'" aria-label="'+(yes?'Quitar ':'Comparar ')+esc(a.n)+'" onclick="toggle(\''+a.id+'\')">'+(yes?'−':'+')+'</button>'+(a.ref?'':'<button class="own '+(st.owned.includes(a.id)?'has':'')+'" onclick="own(\''+a.id+'\')">'+(st.owned.includes(a.id)?'✓ Lo tengo':'○ Lo tengo')+'</button>')+'</article>'}
+const dlg=$('dialog')
+function edit(id){
+let a=id?get(id):{mine:true,n:''},yes=st.ids.includes(id),photo=a.photo
+let enlace=a.y||a.link?'<small>'+esc(a.line||years[a.y])+' · '+esc(a.y||'')+' · <a target="_blank" rel="noopener" href="'+(a.link||(a.sw||['Creator','Hero Factory'].includes(a.line)?'https://www.bricklink.com/v2/catalog/catalogitem.page?S='+id+'-1':'https://biosector01.com/wiki/Set:'+encodeURIComponent(id)))+'">'+(a.link?'Fuente':id)+'</a>'+(a.parts?'<br>'+esc(a.parts):'')+'</small>':''
+dlg.innerHTML='<form class="ficha"><div class="row fichaCabeza"><h2>'+esc(a.mine&&!id?'Crear robot':a.n)+'</h2><button type="button" aria-label="Cerrar" onclick="dlg.close()">✕</button></div><div class="heroe"'+(id?tinte(a):'')+'><canvas aria-hidden="true"></canvas><i class="vPeana"></i><img data-figure="'+(id||'')+'" src="'+pic(a)+'" alt=""></div>'+
+'<div class="datosFila"><b>'+(id?height(a):'')+'</b>'+(id&&weight(a)!=='—'?'<span>'+weight(a)+'</span>':'')+marcas(a)+'</div>'+eligeBando(a)+
+'<div id="fuerzaTop">'+bloqueFuerza(a)+'</div>'+(id?textoLargo(a):'')+(st.m===2?loreLine(a):'')+
+'<details class="grupo" '+(id?'':'open')+'><summary>'+(id?'Editar '+(a.mine?'nombre, historia, foto y medidas':'foto y medidas'):'Datos de tu robot')+'</summary><div>'+
+(a.mine?'<label>Nombre<input required maxlength="54" name="nombre" value="'+esc(a.n)+'"></label><label>Historia<textarea name="desc" rows="7" maxlength="1500" placeholder="Quién es, de dónde viene y qué lo hace fuerte">'+esc(a.desc||'')+'</textarea></label>':'')+
+photoButtons(a)+(a.ref?'<p>'+esc(a.place)+' · '+fmt(a.h)+' m</p>':'<label>'+(a.kaiju||a.id==='gsr'?'Altura en la historia (m)':'Altura de la figura (cm)')+'<input required inputmode="decimal" name="altura" value="'+(a.h||'')+'" placeholder="7,5"></label><small id="live"></small>'+
+(a.manual||a.mine?'':a.kaiju?'<small>Altura aproximada en la ficción</small>':a.url?'<small><a target="_blank" href="'+a.url+'">LEGO indica más de '+fmt(a.h)+' cm</a></small>':'<small>Altura estimada. Sustitúyela por tu medida.</small>'))+
+'<div class="row"><label>Peso real (g)<input name="g" inputmode="decimal" placeholder="—" value="'+(a.g||'')+'"></label><label>Fantasía (t)<input name="t" inputmode="decimal" placeholder="—" value="'+(a.t||'')+'"></label></div>'+photoScale(a)+'</div></details>'+
+powerInputs(a)+familyBlock(a)+sagaCheck(a)+credit(a)+enlace+
+(id&&st.mods[id]?'<button type="button" class="link" id="erase">'+(a.mine||!data[id]?'Eliminar ficha':'Restaurar ficha')+'</button>':'')+
+(yes?'<button type="button" onclick="dlg.close();toggle(\''+id+'\')">Quitar de la gráfica</button>':'')+
+'<div class="acciones '+(yes?'limpia':'')+'"><small id="error" role="alert"></small>'+(!yes&&id?'<button value="local" type="submit">Guardar cambios</button>':'')+'<button class="hot" id="submit">'+(yes?'Guardar cambios':'Guardar y comparar')+'</button></div></form>'
+if(id&&!a.ref){let ownButton=document.createElement('button');ownButton.type='button';ownButton.textContent=st.owned.includes(id)?'✓ Lo tengo':'○ Lo tengo';ownButton.onclick=()=>{own(id);ownButton.textContent=st.owned.includes(id)?'✓ Lo tengo':'○ Lo tengo'};$('.acciones').before(ownButton)}
+dlg.querySelector('img').onclick=e=>zoom(e.target)
+let f=$('form'),tocada=()=>$('.acciones').classList.remove('limpia');f.addEventListener('input',tocada);f.addEventListener('change',tocada);f.querySelector('.restorePhoto').addEventListener('click',tocada);let num=v=>Number(v.trim().replace(',','.')),err=s=>$('#error').textContent=s
+if(!a.ref){f.cores.oninput=f.rank.onchange=()=>updateBoost(f,a);if(f.hparts)f.hparts.oninput=f.cores.oninput;if(f.memberEstimate)f.memberEstimate.oninput=f.cores.oninput;for(let cb of f.querySelectorAll?.('input[name=membership]')||[])cb.onchange=f.cores.oninput;updateBoost(f,a);let live=()=>{let h=num(f.altura.value)||0;$('#live').textContent=(a.mine?'Creación ×10 · ':a.f?'Fusión · ':'Fantasía · ')+fmt(fantasyHeight({...a,h}))+' m · '+(num(f.t.value)?'':'estimación ')+(mass({...a,h,g:num(f.g.value),t:num(f.t.value)})?fmt(mass({...a,h,g:num(f.g.value),t:num(f.t.value)}))+' t':'sin dato')};f.altura.oninput=f.g.oninput=f.t.oninput=live;live()
+}
+wirePhoto(f,a,value=>{photo=value})
+if($('#erase'))$('#erase').onclick=()=>{if(confirm('¿Confirmas esta acción?')){delete st.mods[id];if(a.mine){st.owned=st.owned.filter(i=>i!==id);for(let v of Object.values(st.mods))if(v.members)v.members=v.members.filter(k=>k!==id)}if(!data[id]){st.ids=st.ids.filter(i=>i!==id);for(let b of [...st.sets,...st.sagas])b.ids=b.ids.filter(i=>i!==id)}dlg.close();save()}}
+f.onsubmit=e=>{e.preventDefault();let chosen=chosenMembers(f,a),estimate=Number(f.memberEstimate?.value||0),h=a.ref?a.h:num(f.altura.value),g=num(f.g.value),t=num(f.t.value),n=a.mine?f.nombre.value.trim():a.n
+if(estimate&&(!Number.isInteger(estimate)||estimate<2||estimate>9999))return err('Pon un total de 2 a 9999 robots o déjalo vacío.');if(chosen.length===1&&!estimate)return err('Elige al menos dos integrantes o desmarca el único seleccionado.');if(!n||!(h>=.01&&h<=1e9)||![g,t].every(x=>Number.isFinite(x)&&x>=0))return err('Revisa el nombre, la altura y los pesos.')
+if(!id){id='m'+Date.now();st.owned.push(id);a.color=a.color||'#a16efa'}st.mods[id]={...(!data[id]&&a.ref?{ref:true,place:'Personal'}:{}),h,g,t,n,photo,...(f.above?{above:+f.above.value}:{}),...(a.mine?{desc:f.desc.value.trim(),cycles:commitSagas(id,f),members:chosen,memberEstimate:estimate}:{}),...(!a.ref?{cores:+f.cores.value,hparts:f.hparts?.value?+f.hparts.value:undefined,power:+f.rank.value}:{}),color:a.color,mine:!!a.mine,manual:!!a.manual||a.mine||h!==a.h}
+if(e.submitter?.value==='family'&&components(get(id)).length){st.ids=[...components(get(id)),id];st.active=null;dlg.close();save();ir('comparar');return}if(!yes&&e.submitter?.value!=='local')st.ids.push(id);dlg.close();save();if(e.submitter?.value!=='local'){ir('comparar');reveal(id)}else notice('Ficha guardada')}
+dlg.showModal();dlg.scrollTop=0;escenario(dlg.querySelector('.heroe canvas'),escenaDe(a))}
+function backup(){if(window.KanohiAndroid?.saveBackup){window.KanohiAndroid.saveBackup(JSON.stringify(st));return}let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(st)],{type:'application/json'}));a.download='kanohi.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+$('#restore').onchange=async e=>{try{let o=JSON.parse(await e.target.files[0].text());if(!Array.isArray(o.owned)||![0,1,2].includes(o.m)||![0,1,2].includes(o.gap)||!o.ids.every(i=>typeof i==='string'&&(Object.hasOwn(data,i)||Object.hasOwn(o.mods,i)))||!Object.entries(o.mods).every(([i,a])=>(Object.hasOwn(data,i)||/^m\d+$/.test(i))&&typeof a.n==='string'&&Number.isFinite(a.h)&&a.h>=.01&&a.h<=1e9&&(!a.memberEstimate||Number.isInteger(a.memberEstimate)&&a.memberEstimate>=2&&a.memberEstimate<=9999)&&(!a.members||Array.isArray(a.members)&&a.members.every(k=>typeof k==='string'&&(Object.hasOwn(data,k)||/^m\d+$/.test(k))))&&(!a.cycles||Array.isArray(a.cycles)&&a.cycles.every(y=>Object.hasOwn(years,y)))&&(a.hparts==null||Number.isInteger(a.hparts)&&a.hparts>=0&&a.hparts<=9999)&&(a.above==null||Number.isFinite(a.above)&&a.above>=0&&a.above<=60)&&(!a.cores||Number.isInteger(a.cores)&&a.cores>=0&&a.cores<=9999)&&(!a.power||Number.isInteger(a.power)&&a.power>=0&&a.power<=20)&&(!a.color||/^#[a-f0-9]{6}$/i.test(a.color))&&(!a.photo||/^data:image\/(webp|png|jpeg);base64,[a-zA-Z0-9+/=]+$/.test(a.photo))&&Object.keys(a).every(k=>['h','g','t','n','photo','color','mine','manual','ref','place','cores','power','desc','above','hparts','cycles','members','memberEstimate'].includes(k))))throw Error();validateSets(o);if(confirm('¿Sustituir tus datos por esta copia?')){st=o;addTitan();save()}}catch{notice('Copia no válida')}e.target.value=''}
+$('#query').oninput=$('#order').onchange=$('#category').onchange=()=>{list();persist()}
+$('#year').onchange=()=>{let y=$('#year').value;if(y.startsWith('s')){$('#category').value='';$('#query').value=''}else if($('#category').value.startsWith('s'))$('#category').value='';list();persist()}
+window.onresize=()=>medidas();start()
