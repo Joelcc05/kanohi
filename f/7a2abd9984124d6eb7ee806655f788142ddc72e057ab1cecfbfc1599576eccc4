@@ -1,0 +1,41 @@
+// Voladores: además de la altura llevan su envergadura, de punta a punta de las alas.
+// m = metros publicados (se dibujan a ese ancho). Fuentes: Monarch Sciences (Mothra y Rodan) y Wikizilla (Ghidorah).
+const alas={
+k10:{m:244.7,w:'Dato de Monarch, 803 pies.'},
+k11:{m:265.5,w:'Dato de Monarch, 871 pies.'},
+k3:{m:396.2,w:'Dato de wikis de fans, 1.300 pies. La ficha oficial de Monarch solo da la altura.'},
+pr10:{t:'140–310 m',w:'Las fuentes no se ponen de acuerdo: dan 140, 202 y 310 m. En la gráfica se dibuja por su altura.'}}
+// Ancho de las alas en la foto, dividido por el alto de la foto. Sirve de estimación cuando no hay dato publicado.
+const alasFoto={'Nui-Kopen':1.301,Kanohi_Dragon:1.573,Miserix:1.28,20005:1.592,8691:.938,8692:1.117,8693:1.017,8953:.788,71300:1.095,601602:.991,44009:1.13,44020:1.069,6228:.795,
+6751:1.51,31032:1.397,31102:1.57,31145:.783,31161:1.252,k6:1.126,zog:1.735,'8721+8723+8725':1.45,'8733+8734+8764':1.017,'71300+71305':1.157}
+// Vuelan, pero en la foto las alas están plegadas o hay más de una figura.
+const alasSinMedida=/^(8537|8594|8621|8551\+8555|8553\+8554|Phase_Dragon)$/
+let alasMias={};try{alasMias=JSON.parse(localStorage.getItem('kanohiAlas'))||{}}catch{}
+const vuela=a=>!!a.id&&!a.ref&&!!(alas[a.id]||alasFoto[a.id]||alasMias[a.id]||alasSinMedida.test(a.id))
+// En la misma unidad que meters(a). 0 si no se sabe.
+function envergadura(a){
+if(!a.id||a.ref)return 0
+if(a.mine)return alasMias[a.id]?alasMias[a.id]*meters(a)/a.h:0
+return alas[a.id]?.m||(alasFoto[a.id]&&!a.photo?alasFoto[a.id]*meters(a)*figureScale(a):0)
+}
+function alasTexto(a){let v=envergadura(a);return alas[a.id]?.t||(v?(alas[a.id]||a.mine?'':'≈ ')+fmt(Math.round(v*10)/10)+(st.m?' m':' cm'):'')}
+const chipAlas=a=>{let t=alasTexto(a);return t?'<span class="alas" title="Envergadura">'+glifo('alas')+t+'</span>':''}
+function vueloTexto(a){
+if(!vuela(a))return ''
+let t=alasTexto(a);if(!t)return 'Es volador, pero no hemos encontrado su envergadura y en la foto no se puede medir.'
+return t+(a.kaiju||a.mine?'':' de ala a ala')+'. '+(a.mine?'Es la medida que has puesto.':alas[a.id]?.w||'Es una estimación medida sobre la foto, no un dato oficial.')
+}
+// Los que tienen medida publicada se dibujan a ese ancho; la altura escrita no cambia.
+let vuelo=true;try{vuelo=localStorage.getItem('kanohiVuelo')!=='0'}catch{}
+const altoDibujo=(a,forma)=>{let h=meters(a)*figureScale(a);return vuelo&&alas[a.id]?.m&&!a.photo&&forma?Math.max(h,alas[a.id].m/forma):h}
+function cambiaVuelo(){vuelo=!vuelo;try{localStorage.setItem('kanohiVuelo',vuelo?'1':'0')}catch{};draw()}
+function botonVuelo(arr){let b=$('#porAlas');b.hidden=!arr.some(a=>alas[a.id]?.m&&!a.photo);b.setAttribute('aria-pressed',vuelo);b.textContent=vuelo?'Por alas':'Por altura';b.title='Tamaño de los voladores en la gráfica'}
+// Los robots propios guardan su medida aparte para no cambiar el formato de las copias.
+const ponAlas=a=>!a.mine||!a.id?'':'<label class="misAlas">¿Vuela? Envergadura de la figura (cm)<input inputmode="decimal" placeholder="Vacío si no vuela" value="'+(alasMias[a.id]?String(alasMias[a.id]).replace('.',','):'')+'" onchange="guardaAlas(\''+a.id+'\',this)"></label>'
+function guardaAlas(id,el){
+let v=Number(el.value.trim().replace(',','.'))
+if(el.value.trim()&&!(v>=.1&&v<=1e6)){notice('Pon la envergadura en centímetros');return}
+if(v)alasMias[id]=v;else delete alasMias[id]
+try{localStorage.setItem('kanohiAlas',JSON.stringify(alasMias))}catch{}
+draw();list();notice(v?'Envergadura guardada':'Envergadura quitada')
+}

@@ -1,0 +1,75 @@
+// Textos ampliados. description(a) en lore.js sigue dando el resumen de una frase.
+const masHistoria={
+2001:'Cada Toa debe reunir seis máscaras, y cada máscara le da un poder. En Kini-Nui se funden en dos gigantes, los Toa Kaita Akamai y Wairuha, para vencer a los guardianes de Makuta.',
+2002:'Dentro de cada Bohrok viaja un krana, una criatura con forma de máscara que lo dirige. Al caer las Bahrag, la protodermis energizada transforma a los seis Toa y les da armaduras y poderes nuevos.',
+2003:'Takua y Jaller recorren la isla para encontrar al séptimo Toa. Jaller se sacrifica frente al Rahkshi del miedo, y Takua se pone la máscara que llevaba todo el viaje buscando dueño.',
+2004:'Vakama, Nokama, Matau, Onewa, Whenua y Nuju buscan los Grandes Discos de la ciudad mientras los Vahki los persiguen. Al final encierran a Makuta y sacan a los primeros Matoran hacia la isla.',
+2005:'La reina Roodaka y el rey Sidorak dirigen la horda. Los Hordika encuentran a Keetongu, un Rahi capaz de curar el veneno, y con su ayuda recuperan su forma.',
+2006:'Los Piraka derrotan a los Toa Nuva nada más llegar. Seis Matoran viajan en su busca, un rayo los convierte en Toa Inika y se unen a la resistencia de la isla.',
+2007:'La máscara de la Vida transforma a los Inika en Toa Mahri para que puedan respirar bajo el agua. Los Barraki, antiguos señores de la guerra, también la quieren para recuperar su forma.',
+2008:'Los Toa Nuva reciben armaduras que se adaptan al aire y al pantano. Luchan contra los Makuta en el corazón del Gran Espíritu mientras se acerca una tormenta que lo arrasará todo.',
+2009:'La máscara crea un cuerpo para Mata Nui. Como Glatorian vence a Tuma, el líder de los Skrall, y descubre que las aldeas unidas forman un antiguo cuerpo robótico.',
+2010:'Tahu recibe la armadura dorada y destruye a los Rahkshi. Teridax cae al chocar con un fragmento de Aqua Magna que Mata Nui estaba devolviendo a su sitio.',
+2015:'Los Protectores invocan a los Toa, que llegan sin recuerdos. Las arañas calavera ocupan la isla, y en la antigua ciudad los espera el señor que las dirige.',
+2016:'Con la máscara del Control, Umarak se convierte en el Destructor y envía a sus bestias por Okoto. Los Toa cruzan al reino de las sombras para cerrar el paso a Makuta.'}
+const masRasgos={
+tahu:'Es impulsivo y orgulloso, y choca a menudo con Kopaka. En la historia original lleva la Hau, la máscara del Escudo.',
+gali:'Media en las discusiones entre Tahu y Kopaka. En la historia original lleva la Kaukau, que permite respirar bajo el agua.',
+kopaka:'Prefiere trabajar solo y habla poco. En la historia original lleva la Akaku, la máscara de la Visión de rayos X.',
+lewa:'Es bromista y se lanza al peligro sin pensarlo. En la historia original lleva la Miru, la máscara de la Levitación.',
+onua:'Es tranquilo y sabio, y ve bien en la oscuridad. En la historia original lleva la Pakari, la máscara de la Fuerza.',
+pohatu:'Es el más cercano y amable del grupo. En la historia original lleva la Kakama, la máscara de la Velocidad.',
+takanuva:'Antes de ser Toa era el cronista que recorría la isla y contaba lo que veía. En 2003 se enfrenta a Makuta para abrir el camino de vuelta a Metru Nui.',
+brutaka:'Pertenecía a la Orden de Mata Nui y acaba aliado con los Piraka. Su máscara, la Olmak, abre portales entre dimensiones.',
+axonn:'Pertenece a la Orden de Mata Nui y combate con una gran hacha. Su máscara, la Rode, le permite ver la verdad detrás de las mentiras.',
+matoro:'Pasa de Matoran a Toa Inika y después a Toa Mahri. Se pone la máscara de la Vida sabiendo que le costará la suya.',
+hahli:'Releva a Takua como cronista. Más tarde se convierte en Toa Inika y en Toa Mahri.',
+roodaka:'Es una Vortixx de la isla de Xia. Lanza ruedas Rhotuka que mutan a quien alcanzan, y traiciona a Sidorak para quedarse con la horda.',
+sidorak:'Quiere que Roodaka sea su reina. Ella lo abandona a su suerte frente a Keetongu.',
+umarak:'Sigue a los Toa para que lo lleven hasta la máscara del Control. Cuando la consigue se transforma en el Destructor.',
+ekimu:'Después de enfrentarse a su hermano duerme durante siglos, hasta que los Toa lo despiertan. Vuelve a forjar para reparar la máscara de la Creación.',
+takutanuva:'Reúne luz y sombra en un solo cuerpo. Antes de caer usa parte de su energía para devolver la vida a Jaller.',
+zivon:'Es un aliado peligroso, porque también se alimenta de los propios Visorak.'}
+const masClase=[
+[1388,1393,'Las seis aldeas están ligadas a un elemento. En cada una vive un Turaga que la guía y un Toa que la protege.'],
+[8540,8545,'Guía una de las aldeas. Durante años guarda el secreto de Metru Nui, la ciudad de la que proceden todos.'],
+[8550,8555,'Es mucho más pequeño que un Bohrok y sirve de mensajero para el enjambre.'],
+[8560,8565,'No actúa por maldad. Obedece al krana que lleva dentro y a las reinas Bahrag. Se enrolla para rodar y dormir.'],
+[8573,8578,'Roba los símbolos de los Toa Nuva, que se quedan sin sus poderes elementales.'],
+[8587,8592,'Una kraata es una criatura con forma de gusano nacida de la esencia de Makuta. El color y la vara indican el poder de cada Rahkshi.'],
+[8614,8619,'Persigue a los Matoran que dejan su trabajo. Sus bastones someten la voluntad en vez de herir.'],
+[8736,8741,'Pierde parte de su control y se deja llevar por el instinto. A cambio gana la rueda Rhotuka.'],
+[8742,8747,'La horda cubre de telarañas las ciudades que conquista y encierra a sus víctimas en capullos.'],
+[8900,8905,'Los seis son Skakdi y antiguos Cazadores Oscuros. Se hacen pasar por héroes para engañar a los Matoran de la isla.'],
+[8916,8921,'Los Barraki gobernaron juntos la Liga de los Seis Reinos. Tras rebelarse contra Mata Nui acabaron encerrados en el Pozo.'],
+[8972,8977,'En Bara Magna las aldeas resuelven sus disputas en la arena, con un Glatorian que lucha por cada una.'],
+[70778,70783,'Los Protectores conocen la profecía de los héroes y la recitan para llamar a los Toa.'],
+[71300,71304,'Cada criatura busca a un Toa de su elemento. La unión dura lo que dure la confianza entre los dos.']]
+const rangoTexto=['Fuerza de una persona sin poderes.','Supera a cualquier persona en fuerza, velocidad o reflejos.','Puede derribar un edificio.','Pone en peligro una manzana entera.','Una ciudad completa notaría su paso.','Mueve o destruye una montaña.','Su amenaza alcanza a todo un país.','Afecta a un continente.','Su poder se mide con el tamaño de la Luna.','Comparable a mundos pequeños.','Puede cambiar el destino de un planeta.','Su energía compite con la de una estrella.','Alcanza a un sistema solar completo.','Su influencia cruza una galaxia.','Actúa sobre un universo.','Actúa sobre varios universos.','Abarca conjuntos enormes de universos.','Abarca todos los universos posibles.','Está por encima de cualquier conjunto conocido.','Nadie ha encontrado su límite.','No se puede medir.']
+function escalaTexto(a){
+let h=meters(a),u=1.8,cm=!st.m
+if(a.id==='human'||!h)return ''
+if(cm)return 'La figura mide '+fmt(a.h)+' cm. En fantasía son '+fmt(fantasyHeight(a))+' m.'
+let v=h/u,burj=data.burj?.h,t=(st.m===2?'En lore':'En fantasía')+' mide '+height(a)+(a.id==='gsr'?'':v>=1.15?', como '+dos(Math.round(v*10)/10)+' personas de 1,8 m una encima de otra':v<.87?', menos que una persona de 1,8 m':', casi como una persona')+'.'
+if(burj&&h>burj*.25&&a.id!=='burj'&&a.id!=='gsr')t+=' Equivale a '+dos(Math.round(h/burj*100)/100)+' veces el Burj Khalifa.'
+return t
+}
+function fuerzaTexto(a){
+if(a.ref)return ''
+let f=factores(a).filter(x=>x.x>1),i=rating(a)
+return 'Rango '+levels[i]+'. '+rangoTexto[i]+(f.length?' Su fuerza ×'+dos(force(a))+' sale de multiplicar '+f.map(x=>x.t.toLowerCase().replace(/^h$/,'H')+' ×'+dos(x.x)).join(', ')+'.':' Todavía no suma bonos de saga, H ni fusión.')
+}
+function detalleHistoria(a){
+if(a.ref||a.kaiju||a.sw)return ''
+if(!a.mine&&!a.f)for(let [k,d] of Object.entries(masRasgos))if(a.n.toLowerCase().split(/[^a-z]+/).includes(k))return d
+let i=/^\d+$/.test(a.id||'')?+a.id:0;for(let [l,r,d] of masClase)if(i>=l&&i<=r)return d
+if(a.f&&!a.mine){let n=components(a).map(id=>get(id).n);if(n.length)return 'La forman '+n.join(', ')+'. Al unirse, la fuerza se multiplica por '+fusionPower(a)+'.'}
+return ''
+}
+function textoLargo(a){
+let p=(t,s)=>s?'<p>'+(t?'<b>'+t+'</b>':'')+esc(s)+'</p>':'',y=!a.line||a.line==='BIONICLE'?a.y:0
+return '<div class="texto">'+p('',description(a))+p('',detalleHistoria(a))+
+(y&&historyText[y]&&!a.kaiju&&!a.sw?'<details><summary>La saga · '+esc(years[y])+' ('+y+')</summary>'+p('',historyText[y])+p('',masHistoria[y])+'</details>':'')+
+(a.mine?st.sagas.filter(s=>s.ids.includes(a.id)&&s.note).map(s=>p(esc(s.name),s.note)).join(''):'')+
+p('Edad',edadTexto(a))+p('Cuánto puede vivir',vidaTexto(a))+p('Bando',motivoDe(a))+p('Tamaño',escalaTexto(a))+p('Envergadura',vueloTexto(a))+p('Fusión',textoMedia(a))+p('Poder',fuerzaTexto(a))+'</div>'
+}

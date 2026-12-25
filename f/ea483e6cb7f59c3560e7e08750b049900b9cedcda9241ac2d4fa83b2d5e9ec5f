@@ -1,0 +1,86 @@
+// Pacific Rim y Attack on Titan.
+// Medidas de Pacific Rim: fichas de fans hechas a partir de las guías oficiales, y CBR para la segunda película.
+// Medidas de los titanes: wiki de fans, Sportskeeda, Fiction Horizon y ForeverGeek.
+// Solo llevan foto los que tienen una foto real con licencia libre. El resto espera la foto de quien use la app.
+const gigantes=[
+// id, nombre, metros, toneladas (0 = no publicado), rango, bando, descripción
+['pr0','Gipsy Danger',79.2,1980,5,'b','Jaeger Mark-3 de Estados Unidos, con reactor nuclear y espadas en los brazos. Lo pilotan Raleigh Becket y Mako Mori.'],
+['pr1','Striker Eureka',76.2,1850,5,'b','Jaeger Mark-5 de Australia, el más rápido de la primera película. Lanza misiles desde el pecho.'],
+['pr2','Crimson Typhoon',76.2,1722,4,'b','Jaeger Mark-4 de China. Tiene tres brazos y lo pilotan los trillizos Wei.'],
+['pr3','Cherno Alpha',85.3,2412,4,'b','Jaeger Mark-1 de Rusia, el más veterano en activo. Lento, pesado y con puños enormes.'],
+['pr4','Coyote Tango',85.3,2312,4,'b','Jaeger Mark-1 de Japón. Stacker Pentecost lo pilota cuando salva a Mako de Onibaba.'],
+['pr5','Gipsy Avenger',81.7,0,5,'b','Jaeger Mark-6 de la segunda película, sucesor de Gipsy Danger.'],
+['pr6','Saber Athena',76.8,0,5,'b','Jaeger Mark-6, el más ágil de su equipo. Combate con dos espadas.'],
+['pr7','Bracer Phoenix',70.7,0,4,'b','Jaeger Mark-5 de la segunda película. Lleva un cañón giratorio en el pecho.'],
+['pr8','Guardian Bravo',73.2,0,4,'b','Jaeger de la segunda película que combate con un látigo eléctrico.'],
+['pr9','Trespasser',92,2780,4,'m','El primer kaijū que cruza la Brecha. Arrasa San Francisco.'],
+['pr10','Otachi',63.1,2690,5,'m','Kaijū de categoría 4 que ataca Hong Kong. Escupe ácido y despliega unas alas que llevaba ocultas.'],
+['pr11','Leatherback',81.4,2900,5,'m','Kaijū de categoría 4 con cuerpo de gorila. Lanza un pulso que apaga a los jaegers.'],
+['pr12','Knifehead',96,2700,4,'m','Kaijū de categoría 3 con la cabeza en forma de cuchilla. Derrota a Gipsy Danger en Alaska.'],
+['pr13','Onibaba',60.4,2040,4,'m','Kaijū con aspecto de cangrejo que ataca Tokio. Lo derrota Coyote Tango.'],
+['pr14','Mutavore',90,2630,5,'m','Kaijū de categoría 4 que atraviesa el muro de Sídney. Lo derrota Striker Eureka.'],
+['pr15','Raiju',109.2,3475,5,'m','Kaijū de categoría 4 que protege la Brecha. Es el más rápido bajo el agua.'],
+['pr16','Scunner',134.4,3230,5,'m','Kaijū de categoría 4 que protege la Brecha junto a Raiju y Slattern.'],
+['pr17','Slattern',181.7,6750,6,'v','El primer kaijū de categoría 5 y el mayor de la primera película. Tiene tres colas.'],
+['at0','Titán de Ataque',15,0,3,'n','El titán de Eren Jaeger. Siempre lucha por la libertad y puede ver recuerdos de sus futuros portadores.'],
+['at1','Titán Colosal',60,0,4,'m','El más alto de los Nueve Titanes. Suelta vapor hirviendo y rompe la puerta de Shiganshina de una patada.'],
+['at2','Titán Acorazado',15,0,3,'m','El titán de Reiner Braun. Tiene el cuerpo cubierto de placas endurecidas y embiste contra la muralla.'],
+['at3','Titán Hembra',14,0,3,'m','El titán de Annie Leonhart. Es rápida, endurece la piel y atrae a otros titanes con su grito.'],
+['at4','Titán Bestia',17,0,3,'m','El titán de Zeke Jaeger. Parece un simio de brazos largos y lanza rocas con una puntería mortal.'],
+['at5','Titán Mandíbula',5,0,2,'n','Pequeño y muy ágil. Sus mandíbulas y garras parten casi cualquier material.'],
+['at6','Titán Carguero',4,0,1,'m','El titán de Pieck Finger. Camina a cuatro patas, aguanta meses transformado y carga armas pesadas.'],
+['at7','Titán Martillo de Guerra',15,0,3,'n','El titán de la familia Tybur. Crea armas con el endurecimiento y se maneja a distancia.'],
+['at8','Titán Fundador',13,0,5,'n','El primero de todos. Con sangre real controla a los demás titanes. La cifra es la de su forma normal; no hay medida publicada de la forma final de Eren.'],
+['at9','Titán de las Murallas',50,0,4,'n','Uno de los millones de titanes colosales que forman las murallas y marchan en el Retumbar.'],
+['at10','Titán de Rod Reiss',120,0,4,'m','Un titán anormal enorme que se arrastra porque no puede ponerse en pie. Otra fuente le da 170 m.']]
+// id: autor, foto en Flickr, licencia y qué se ve
+const fotosGigantes={
+pr0:['PatLoika','patloika/9319075163','by'],
+pr1:['PatLoika','patloika/9319070537','by','Foto de la figura · piernas cortadas en la foto original'],
+pr3:['Kordite','kordite/50397751082','by-nc'],
+pr5:['Lovetoys III','lovetoys3/51198256740','by-nc-sa'],
+pr11:['gordon =)','gordonator_sg/14509181249','by-nc-sa'],
+pr12:['Joe Crawford (artlung)','artlung/14766591903','by'],
+at0:['miyaiijima','miyaiijima/33663030154','by','Foto de la estatua de Universal Studios Japan'],
+at1:['Vadim Trochinsky','vadim_trochinsky/15133914939','by-nc-sa'],
+
+at3:['Marcos Teixeira de Freitas','imortal/25397580428','by-nc']}
+for(let [id,n,h,t,level,bando,desc] of gigantes){
+let pr=id.startsWith('pr'),f=fotosGigantes[id],jaeger=pr&&bando==='b'
+data[id]={n,h,t,desc,kaiju:true,line:pr?'Pacific Rim':'Attack on Titan',short:n.replace(/^Titán (de (las )?)?/,''),level,manual:true,
+link:pr?'https://pacificrim.fandom.com/wiki/'+n.replace(/ /g,'_'):'https://attackontitan.fandom.com/wiki/Titan_(Anime)'}
+if(f){pics[id]='img/'+id+'.png';Object.assign(data[id],{source:'https://www.flickr.com/photos/'+f[1]+'/',author:f[0]+' · CC '+f[2].toUpperCase()+' 2.0',license:'https://creativecommons.org/licenses/'+f[2]+'/2.0/',nota:f[3]})}
+bandoOtros[id]=bando
+if(pr)salida[id]=/^pr[5-8]$/.test(id)?2018:2013
+if(pr)motivos[id]=jaeger?'Es un robot pilotado por personas para defender a la humanidad.':'Lo crían los Precursores para acabar con la humanidad.'
+}
+Object.assign(motivos,{at0:'Empieza defendiendo a los suyos y acaba amenazando al mundo entero.',at1:'Abre la muralla y deja entrar a los titanes.',at2:'Rompe la muralla María, aunque luego cambia de lado.',at3:'Ataca a la Legión para capturar a Eren.',at4:'Dirige el ataque de Marley contra la Legión.',at5:'Cambia de lado según quién lo lleva.',at6:'Lucha para Marley, aunque al final se une a la Alianza.',at7:'Protege a la familia Tybur.',at8:'Depende de quién lo lleva.',at9:'No decide nada: obedece al Titán Fundador.',at10:'Avanza hacia la ciudad de Orvud y la pone en peligro.'})
+// La primera película pasa en 2025. La edad cuenta desde que se puso en marcha.
+ponEdad('pr0',8,'≈ 8 años','Se puso en marcha en julio de 2017, y la película pasa en 2025.')
+ponEdad('pr1',5,'≈ 5 años','Se puso en marcha en noviembre de 2019, y la película pasa en 2025.')
+ponEdad('pr2',7,'≈ 7 años','Se puso en marcha en agosto de 2018, y la película pasa en 2025.')
+ponEdad('pr3',10,'≈ 10 años','Se puso en marcha en 2015, y la película pasa en 2025.')
+ponEdad('at0 at1 at2 at3 at4 at5 at6 at7 at8',2000,'≈ 2.000 años','Es la edad del poder, que viene de Ymir Fritz y pasa de una persona a otra. Quien lo lleva es mucho más joven.')
+ponEdad('at9',100,'≈ 100 años','Llevan unos cien años endurecidos dentro de las murallas.')
+ponEdad('at10',.5,'Recién transformado','Rod Reiss se convierte en titán en la misma batalla.')
+
+// Cuánto puede vivir cada uno. Si no hay dato publicado, la ficha lo dice.
+function vidaTexto(a){
+if(!a.id||a.mine||vehiculo(a))return ''
+if(a.id==='human')return 'Unos 73 años de media en el mundo. El récord comprobado es de 122 años.'
+if(a.ref)return ''
+if(/^at[0-8]$/.test(a.id))return '13 años desde que alguien recibe el poder. Es la maldición de Ymir: después muere y el titán pasa a otra persona.'
+if(a.id==='at9')return 'Sin límite conocido. Aguantan al menos un siglo endurecidos en la muralla.'
+if(a.line==='Pacific Rim'&&bandoDe(a)==='b'||a.id==='k9')return 'Es una máquina: no envejece y dura mientras la reparen.'
+let e=edadHistoria(a)
+if(e&&e.n>=1e5)return 'Más de 100.000 años: es la edad que ya se le conoce. No hay un límite publicado.'
+if(!a.kaiju&&!a.sw&&(!a.line||a.line==='BIONICLE')&&+a.y>=2001&&+a.y<=2010)return 'Decenas de miles de años, según las fichas de fans sobre los seres de BIONICLE. No hay una cifra propia.'
+if(e&&e.n>=100)return 'No hay un límite publicado. Ya ha llegado a '+e.t.replace(/^[≈+] ?/,'').replace('Miles','miles')+'.'
+return 'No hemos encontrado cuánto puede vivir.'
+}
+
+// Las imágenes del anime y de la película tienen derechos: cada uno pone la suya y se queda en su móvil.
+const enIngles={at0:'Attack Titan Eren',at1:'Colossal Titan',at2:'Armored Titan',at3:'Female Titan',at4:'Beast Titan',at5:'Jaw Titan',at6:'Cart Titan',at7:'War Hammer Titan',at8:'Founding Titan',at9:'Wall Titan',at10:'Rod Reiss Titan'}
+const buscaImagen=a=>{let at=a.line==='Attack on Titan';if(!at&&a.line!=='Pacific Rim')return ''
+let q=at?enIngles[a.id]+' Attack on Titan anime full body png':a.n+' Pacific Rim '+(bandoDe(a)==='b'?'jaeger':'kaiju')+' full body png'
+return '<div class="ponImagen"><a target="_blank" rel="noopener" href="https://www.google.com/search?udm=2&amp;q='+encodeURIComponent(q)+'">Buscar imagen '+(at?'del anime':'de la película')+' ↗</a><button type="button" onclick="#photo.click()">Elegir foto</button><small>Guarda la imagen en el móvil y elígela aquí. Si el fondo es liso, se quita solo.</small></div>'}
