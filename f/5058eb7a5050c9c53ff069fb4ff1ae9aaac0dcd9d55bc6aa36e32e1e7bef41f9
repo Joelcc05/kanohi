@@ -1,0 +1,80 @@
+// Gráfica con zoom. «entero» encaja a todos los participantes en el ancho de la pantalla.
+const lienzo={z:1,entero:true,ratio:0,base:0,pedido:0}
+try{lienzo.entero=localStorage.getItem('kanohiEntero')!=='0'}catch{}
+const participantes=()=>st.ids.map(get).sort((a,b)=>meters(a)-meters(b))
+function draw(){
+$('#loreScale').className=st.m===2?'active':'';$('#real').className=st.m===1?'active':'';$('#toy').className=st.m?'':'active'
+$('#human').textContent=(st.ids.includes('human')?'✓ ':'＋ ')+'Humano'
+statusBar();$('#titanBtn').hidden=!titanIDs.some(id=>st.mods[id])
+$('#scaleNote').textContent=['Figura · medidas en cm','1 cm = 1 m · Tus figuras ×10','1 bio ≈ 1,37 m · ≈ estimación · > mínimo'][st.m]
+$('#separa').textContent='Espacio '+['M','L','XL'][st.gap]
+let arr=participantes()
+highlights(arr);fuerzas(arr)
+$('.stage').innerHTML=arr.map(a=>'<button class="actor '+(a.mine?'mine':'')+'"'+tinte(a)+' id="a'+a.id+'" onclick="edit(\''+a.id+'\')" title="'+esc(a.n)+'"><span class="caption">'+(a.mine?'<span class="badge">Creación propia</span>':'')+'<b>'+esc(a.short||a.n)+'</b>'+anio(a)+'<span class="num">'+height(a)+'</span>'+(weight(a)==='—'?'':'<small>'+weight(a)+'</small>')+badge(a)+miniFuerza(a)+'</span>'+(headMargin(a)>=4?'<span class="crown"></span>':'')+'<img class="'+(a.id===titanIDs[2]&&pic(a)===pics.varkonStudio?'vFull':'')+'" data-figure="'+a.id+'" alt="" src="'+pic(a)+'"></button>').join('')||'<p>Pulsa «Elegir» para añadir figuras</p>'
+medidas(true)
+}
+function medidas(suelo){
+let view=$('.view'),scene=$('.scene'),stage=$('.stage'),full=document.body.classList.contains('full')
+if(!view.clientWidth)return
+scene.style.height=full?'':Math.round(Math.min(560,Math.max(350,innerHeight*.52)))+'px'
+let W=view.clientWidth,H=scene.clientHeight,arr=participantes(),actores=[...stage.querySelectorAll('.actor')],n=arr.length
+if(!n){stage.style.height=H+'px';$('.axis').innerHTML='';montaFondo();return}
+let alto=arr.map(a=>meters(a)*figureScale(a)),max=Math.max(.01,...alto)
+let forma=actores.map(e=>{let i=e.querySelector('img');return i.naturalWidth?i.naturalWidth/i.naturalHeight:.6})
+let movil=W<620,base=(H-186)/max
+if(movil&&n>=3&&!full)base=Math.min(base,Math.max(195,W*.56)/max)
+let ratio,min,hueco
+if(lienzo.entero){
+hueco=n>8?2:5
+let libre=W-12-hueco*(n-1);min=Math.max(34,Math.min(movil?92:128,libre/n))
+let ancho=r=>alto.reduce((s,h,i)=>s+Math.max(min,h*r*forma[i]),0)
+let lo=0,hi=(H-(min<84?movil?158:112:186))/max
+if(ancho(hi)>libre){for(let k=0;k<24;k++){let m=(lo+hi)/2;ancho(m)>libre?hi=m:lo=m}ratio=lo||hi}else ratio=hi
+if(ancho(0)>=libre-1){ // Las etiquetas ya ocupan todo el ancho: se deja que cedan sitio a las figuras grandes.
+min=Math.max(30,libre/n*.8);lo=0;hi=(H-158)/max;for(let k=0;k<24;k++){let m=(lo+hi)/2;ancho(m)>libre?hi=m:lo=m}ratio=lo||hi}
+}else{ratio=base*lienzo.z;min=(movil?104:128)*Math.min(1,Math.max(.45,lienzo.z));hueco=((movil?14:28)+st.gap*35)*Math.min(1,lienzo.z)}
+lienzo.ratio=ratio;lienzo.base=base
+// En vertical, si todos caben con poca altura, la grafica se ajusta para no dejar medio hueco vacio.
+if(lienzo.entero&&movil&&!full){let justo=Math.round(max*ratio+(min<84?206:228));if(justo<H){H=Math.max(300,justo);scene.style.height=H+'px'}}
+let compacta=min<84;stage.classList.toggle('compacta',compacta);stage.classList.toggle('mini',min<50)
+stage.style.setProperty('--min',min+'px');stage.style.gap=hueco+'px'
+let desdeSuelo=view.scrollHeight-view.scrollTop,centro=(view.scrollLeft+W/2)/Math.max(1,view.scrollWidth)
+let total=Math.max(H,max*ratio+(compacta?112:196));stage.style.height=total+'px'
+actores.forEach((e,i)=>{e.querySelector('img').style.height=alto[i]*ratio+'px';let c=e.querySelector('.crown');if(c)c.style.bottom=meters(arr[i])*ratio+'px'})
+let crudo=46/ratio,p=10**Math.floor(Math.log10(crudo)),paso=p*[1,2,2.5,5,10].find(i=>p*i>=crudo*.999),filas=Math.min(300,Math.floor((total-14)/(paso*ratio)))
+let corto=v=>v>=1e6?dos(v/1e6)+'M':v>=1e4?dos(v/1000)+'k':fmt(v)
+$('.axis').innerHTML=Array.from({length:filas+1},(_,i)=>'<div class="tick" style="bottom:'+i*paso*ratio+'px"><span>'+corto(+(i*paso).toPrecision(6))+'</span></div>').join('')
+view.scrollTop=suelo?view.scrollHeight:view.scrollHeight-desdeSuelo
+if(!suelo)view.scrollLeft=centro*view.scrollWidth-W/2
+mueveEje();montaFondo()
+$('#zEntero').setAttribute('aria-pressed',lienzo.entero)
+}
+function mueveEje(){let v=$('.view');$('.axis').style.transform='translateY('+(v.scrollHeight-v.clientHeight-v.scrollTop)+'px)'}
+function ajustaPronto(){cancelAnimationFrame(lienzo.pedido);lienzo.pedido=requestAnimationFrame(()=>medidas())}
+function ponZoom(z){
+lienzo.entero=false;lienzo.z=Math.min(12,Math.max(.12,z));try{localStorage.setItem('kanohiEntero','0')}catch{}
+ajustaPronto()
+}
+const zoomActual=()=>lienzo.entero&&lienzo.base?lienzo.ratio/lienzo.base:lienzo.z
+function acerca(f){ponZoom(zoomActual()*f)}
+function verEntero(){lienzo.entero=true;try{localStorage.setItem('kanohiEntero','1')}catch{};medidas(true)}
+function pantallaCompleta(on=!document.body.classList.contains('full'),historia=true){
+if(on===document.body.classList.contains('full'))return
+if(!on&&historia&&history.state?.full){history.back();return}
+document.body.classList.toggle('full',on)
+$('#zFull').setAttribute('aria-pressed',on);$('#zFull').lastElementChild.textContent=on?'Salir':'Ampliar'
+if(on&&historia)history.pushState({vista:'comparar',full:true},'')
+medidas(true)
+}
+function reveal(id){let e=document.getElementById('a'+id);if(e&&!lienzo.entero)e.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})}
+function preparaGrafica(){
+let v=$('.view'),dedos=0,z0=1,lejos=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)
+v.addEventListener('scroll',mueveEje,{passive:true})
+$('.stage').addEventListener('load',ajustaPronto,true)
+v.addEventListener('touchstart',e=>{if(e.touches.length===2){dedos=lejos(e.touches);z0=zoomActual()}},{passive:true})
+v.addEventListener('touchmove',e=>{if(e.touches.length===2&&dedos){e.preventDefault();ponZoom(z0*lejos(e.touches)/dedos)}},{passive:false})
+v.addEventListener('touchend',()=>{dedos=0},{passive:true})
+v.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();acerca(e.deltaY<0?1.15:.87)}},{passive:false})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('full')&&!$('dialog[open]'))pantallaCompleta(false)})
+preparaVitrina();quitaCarga();acento();requestAnimationFrame(pasoFondo)
+}
