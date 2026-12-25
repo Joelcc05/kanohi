@@ -1,7 +1,7 @@
 kanohi 1
-web 1 4
+web 2 4
 apk 0 - -
-notas Kanohi ya se actualiza desde la app.
+notas Primera actualización desde la app. En el menú Más ya se ve qué versión tienes.
 f f567c48444fb2cf59044354f17400b068c884a2b12498fce5ea69d668cdf067b 16113 index.html
 f 9eee2f4c3be65bb308562b9222689427623cb08bc4bf91f119e1ce30dc849115 8730 css/base.css
 f ded3e3fbfc8e086cf4689e052bcdf617d375a8e79549a21506ecc139ef7836be 885 css/cloud-sync.css
@@ -573,7 +573,7 @@ f ac81ad127000db1a627f99f3d271422fb231d1cd9316bc1e4d8c835334acffbb 11554 js/gray
 f 3dc6b6b4ae3de852c8a1aa6cc4748ca8a38a6ed1f7656e1c9e650c95b3fca6f2 1610 js/houses.js
 f e80eef0c627305782dfe94df321d554e2ebe2042c2588e0865ce190881f87dfb 5096 js/iconos.js
 f 32933d0088036d99ee670e2dfc06aaefd358daccf42ecbfa1ac61ee2ce72cb84 17297 js/imagenes.js
-f 4ad4a62f56d013af1b020765885c9af0b665c354bcabecef00b00048c7b5ba0f 3110 js/interfaz.js
+f e5eb6c759f7ad757717402b511c6091510740f1cb8996bf93fbea179c0ab6bc9 3247 js/interfaz.js
 f f1ef2e6c4b2460cea4c3f0416a1ca484dd5d37b3ef26d07e28cb7e2247e14f3a 12451 js/later.js
 f d7d6a16542508faa697a38fa076109d08ce20b05d44ddf59eaf03087bcb692dd 8373 js/lore.js
 f 1bc1431c8dd1893119ae99b08b737170e4317447735b1731e67f837de7a015f0 2619 js/matoro.js
